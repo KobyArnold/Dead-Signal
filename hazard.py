@@ -1,12 +1,12 @@
-
-# Dead Signal - MS539 Core Developer Track
-# This file represents hazards that can affect the player.
+# Dead Signal - Hazard Class
+# This file manages dangerous events that can
+# negatively affect the player's resources.
 
 from player import Player
+from display import display_message
 
 
 class Hazard:
-    """Represent a dangerous event that can affect the player."""
 
     def __init__(
         self,
@@ -15,9 +15,8 @@ class Hazard:
         resource: str,
         severity: int
     ) -> None:
-        """Create a hazard with its starting attributes."""
+        """Initialize a hazard and its effects."""
 
-        # Store the hazard's information.
         self.name = name
         self.description = description
         self.resource = resource
@@ -26,20 +25,33 @@ class Hazard:
     def apply_effect(self, player: Player) -> None:
         """Apply the hazard's effect to the player."""
 
-        # Display information about the hazard.
-        print(f"\nHAZARD: {self.name}")
-        print(self.description)
+        # Display the hazard using Rich's danger formatting.
+        display_message(
+            f"HAZARD: {self.name}",
+            "danger"
+        )
 
-        # Damage the player if the hazard affects health.
+        display_message(self.description, "warning")
+
+        # Some hazards cause damage to the player.
         if self.resource == "health":
 
             player.take_damage(self.severity)
 
-            print(f"You lost {self.severity} health.")
+            display_message(
+                f"Health decreased by {self.severity}.",
+                "danger"
+            )
 
-        # Increase security if the hazard affects the security alert.
+        # Other hazards increase the security alert level.
         elif self.resource == "security":
 
-            player.change_resource("security", self.severity)
+            player.change_resource(
+                "security",
+                self.severity
+            )
 
-            print(f"Security alert increased by {self.severity}.")
+            display_message(
+                f"Security alert increased by {self.severity}.",
+                "danger"
+            )

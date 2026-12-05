@@ -1,39 +1,50 @@
-
-# Dead Signal - MS539 Core Developer Track
-# This file represents the different locations in the game.
+# Dead Signal - Location Class
+# This file manages the different locations that
+# the player can explore inside the facility.
 
 from item import Item
 from hazard import Hazard
+from display import display_message
 
 
 class Location:
-    """Represent an area that the player can explore."""
 
-    def __init__(self, name: str, description: str) -> None:
-        """Create a location with its starting information."""
+    def __init__(
+        self,
+        name: str,
+        description: str
+    ) -> None:
+        """Initialize a location and its properties."""
 
         self.name = name
         self.description = description
 
-        # Store the available exits.
+        # Store the available exits for this location.
         self.exits: dict[str, str] = {}
 
-        # Store Item objects available at this location.
+        # Store items that can be collected.
         self.items: dict[str, Item] = {}
 
-        # Store Hazard objects that can occur at this location.
+        # Store hazards that can occur in this location.
         self.hazards: list[Hazard] = []
 
-        # Track whether the player has visited the location.
         self.visited = False
 
-    def add_exit(self, choice: str, destination: str) -> None:
+    def add_exit(
+        self,
+        choice: str,
+        destination: str
+    ) -> None:
         """Add an available exit to the location."""
 
         self.exits[choice] = destination
 
-    def add_item(self, locker: str, item: Item) -> None:
-        """Place an Item object inside a locker."""
+    def add_item(
+        self,
+        locker: str,
+        item: Item
+    ) -> None:
+        """Place an item inside a locker."""
 
         self.items[locker] = item
 
@@ -43,14 +54,18 @@ class Location:
         return self.items.pop(locker)
 
     def add_hazard(self, hazard: Hazard) -> None:
-        """Add a Hazard object to the location."""
+        """Add a possible hazard to the location."""
 
         self.hazards.append(hazard)
 
     def enter(self) -> None:
-        """Mark the location as visited and display its description."""
+        """Mark the location as visited and display its details."""
 
         self.visited = True
 
-        print(f"\n========== {self.name.upper()} ==========")
-        print(self.description)
+        display_message(
+            f"\nLOCATION: {self.name}",
+            "info"
+        )
+
+        display_message(self.description)

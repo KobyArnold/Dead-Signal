@@ -1,130 +1,134 @@
-
-# Dead Signal - MS539 Core Developer Track
-# This file creates the world and handles gameplay.
+# Dead Signal - Game World
+# This file manages the game locations, exploration,
+# item collection, security terminal, network restoration,
+# and the emergency exit.
 
 from player import Player
 from item import Item
-from hazard import Hazard
 from location import Location
+from hazard import Hazard
 from events import random_event
+
+from display import display_menu, display_message
 
 
 def create_world() -> dict[str, Location]:
-    """Create the facility and connect its locations, items, and hazards."""
+    """Create the game world and its locations."""
 
-    # Create objects for each location in the facility.
-    world = {
-        "Main Hallway": Location(
-            "Main Hallway",
-            "Several doors lead deeper into the facility."
-        ),
+    # Create each location inside the research facility.
+    hallway_location = Location(
+        "Main Hallway",
+        "A dark hallway connects several areas of the facility."
+    )
 
-        "Storage Room": Location(
-            "Storage Room",
-            "Three equipment lockers line the wall."
-        ),
+    storage_location = Location(
+        "Storage Room",
+        "Several lockers contain equipment and supplies."
+    )
 
-        "Security Terminal": Location(
-            "Security Terminal",
-            "A damaged access terminal blocks the server room."
-        ),
+    terminal_location = Location(
+        "Security Terminal",
+        "A damaged security terminal controls facility access."
+    )
 
-        "Server Room": Location(
-            "Server Room",
-            "The main network is offline."
-        ),
+    server_location = Location(
+        "Server Room",
+        "The main network servers have stopped functioning."
+    )
 
-        "Emergency Exit": Location(
-            "Emergency Exit",
-            "The emergency doors lead to the surface."
-        )
-    }
+    exit_location = Location(
+        "Emergency Exit",
+        "The emergency exit is controlled by the facility network."
+    )
 
     # Connect the main hallway to the other locations.
-    hallway = world["Main Hallway"]
+    hallway_location.add_exit("1", "Security Terminal")
+    hallway_location.add_exit("2", "Storage Room")
+    hallway_location.add_exit("3", "Server Room")
+    hallway_location.add_exit("4", "Emergency Exit")
 
-    hallway.add_exit("1", "Security Terminal")
-    hallway.add_exit("2", "Storage Room")
-    hallway.add_exit("3", "Server Room")
-    hallway.add_exit("4", "Emergency Exit")
+    # Allow each location to return to the main hallway.
+    storage_location.add_exit("back", "Main Hallway")
+    terminal_location.add_exit("back", "Main Hallway")
+    server_location.add_exit("back", "Main Hallway")
+    exit_location.add_exit("back", "Main Hallway")
 
-    # Allow the player to return to the main hallway.
-    for destination in hallway.exits.values():
-
-        world[destination].add_exit("back", "Main Hallway")
-
-    # Get the storage room object.
-    storage = world["Storage Room"]
-
-    # Create the Level 2 Keycard object.
-    storage.add_item(
-        "1",
-        Item(
-            "Level 2 Keycard",
-            "Unlocks the security terminal.",
-            "access",
-            0
-        )
+    # Create the items that the player can collect.
+    keycard = Item(
+        "Level 2 Keycard",
+        "Unlocks the security terminal.",
+        "access",
+        0
     )
 
-    # Create the Medical Kit object.
-    storage.add_item(
-        "2",
-        Item(
-            "Medical Kit",
-            "Restores up to 25 health.",
-            "medical",
-            25
-        )
+    medical_kit = Item(
+        "Medical Kit",
+        "Restores up to 25 health.",
+        "medical",
+        25
     )
 
-    # Create the Repair Tools object.
-    storage.add_item(
-        "3",
-        Item(
-            "Repair Tools",
-            "Repairs the main network.",
-            "equipment",
-            0
-        )
+    repair_tools = Item(
+        "Repair Tools",
+        "Repairs the main network.",
+        "equipment",
+        0
     )
 
-    # Create the Electrical Sparks hazard.
-    storage.add_hazard(
-        Hazard(
-            "Electrical Sparks",
-            "Damaged wiring erupts in sparks!",
-            "health",
-            10
-        )
+    # Place each item inside a storage room locker.
+    storage_location.add_item("1", keycard)
+    storage_location.add_item("2", medical_kit)
+    storage_location.add_item("3", repair_tools)
+
+    # Create hazards that can occur during exploration.
+    electrical_sparks = Hazard(
+        "Electrical Sparks",
+        "Damaged wiring erupts in sparks!",
+        "health",
+        10
     )
 
-    # Create the Security Alarm hazard.
-    storage.add_hazard(
-        Hazard(
-            "Security Alarm",
-            "A motion sensor activates!",
-            "security",
-            10
-        )
+    security_alarm = Hazard(
+        "Security Alarm",
+        "A motion sensor activates!",
+        "security",
+        10
     )
+
+    # Add the hazards to the storage room.
+    storage_location.add_hazard(electrical_sparks)
+    storage_location.add_hazard(security_alarm)
+
+    # Store all locations inside a dictionary.
+    world = {
+        "Main Hallway": hallway_location,
+        "Storage Room": storage_location,
+        "Security Terminal": terminal_location,
+        "Server Room": server_location,
+        "Emergency Exit": exit_location
+    }
 
     return world
 
 
-def get_choice(prompt: str, options: tuple[str, ...]) -> str:
-    """Keep asking until the player enters a valid choice."""
+def get_choice(
+    prompt: str,
+    options: tuple[str, ...]
+) -> str:
+    """Collect and validate the player's menu selection."""
 
+    # Continue asking until the player enters a valid option.
     while True:
 
         choice = input(prompt).strip()
 
-        # Check if the player's choice is valid.
         if choice in options:
-
             return choice
 
-        print("Invalid choice. Choose:", ", ".join(options))
+        display_message(
+            "Invalid selection. Please try again.",
+            "warning"
+        )
 
 
 def search_locker(
@@ -132,61 +136,85 @@ def search_locker(
     location: Location,
     locker: str
 ) -> None:
-    """Search a locker and transfer its item to the player."""
+    """Allow the player to search a storage room locker."""
 
-    # Check if the locker has already been searched.
+    # Prevent the player from collecting the same item twice.
     if locker not in location.items:
 
-        print("This locker has already been searched.")
+        display_message(
+            "This locker has already been searched.",
+            "warning"
+        )
 
         return
 
-    # Searching a locker takes five minutes.
+    # Searching a locker consumes five minutes.
     player.change_resource("time", -5)
 
-    # Stop the search if the player runs out of time.
+    display_message(
+        "Searching the locker consumed 5 minutes.",
+        "warning"
+    )
+
+    # Stop the interaction if the facility enters lockdown.
     if player.time <= 0:
 
-        print("The lockdown activates before you finish searching!")
+        display_message(
+            "Permanent lockdown activated!",
+            "danger"
+        )
 
         return
 
-    # Get the Item object from the locker.
+    # Retrieve the item from the selected locker.
     item = location.items[locker]
 
-    # Add the Item object to the player's inventory.
+    # Add the item to the player's inventory.
     if player.add_item(item):
 
-        # Remove the item from the location.
         location.remove_item(locker)
 
-        print(f"You found: {item.name}. Searching consumed 5 minutes.")
+        display_message(
+            f"ITEM COLLECTED: {item.name}",
+            "success"
+        )
 
-        # Display information about the collected item.
         item.show_details()
 
-    # Generate a random event after searching the locker.
+    # Searching a locker can trigger a random event.
     random_event(player, location)
 
 
-def storage_room(player: Player, location: Location) -> None:
-    """Allow the player to search the storage lockers."""
+def storage_room(
+    player: Player,
+    location: Location
+) -> None:
+    """Allow the player to explore the storage room."""
 
-    # Continue displaying the menu while the mission is active.
+    # Continue exploring while the mission is still active.
     while player.mission_result() == "ONGOING":
 
-        print("1. Locker A - Security Equipment")
-        print("2. Locker B - Medical Supplies")
-        print("3. Locker C - Maintenance Equipment")
-        print("4. Return to Hallway")
+        display_menu(
+            "Storage Room",
+            {
+                "1": "Search Locker 1",
+                "2": "Search Locker 2",
+                "3": "Search Locker 3",
+                "4": "Return to Main Hallway"
+            }
+        )
 
         choice = get_choice(
             "Choose (1-4): ",
             ("1", "2", "3", "4")
         )
 
-        # Return to the hallway if the player selects option 4.
+        # Return to the hallway when option four is selected.
         if choice == "4":
+
+            display_message(
+                "Returning to the main hallway."
+            )
 
             return
 
@@ -195,127 +223,224 @@ def storage_room(player: Player, location: Location) -> None:
 
 
 def security_terminal(player: Player) -> None:
-    """Restore the terminal if the player has the required keycard and time."""
+    """Allow the player to restore the security terminal."""
 
-    # Check if the player has the required keycard.
+    # The player must have the keycard to access the terminal.
     if not player.has_item("Level 2 Keycard"):
 
-        print("ACCESS DENIED: Level 2 security keycard required.")
+        display_message(
+            "ACCESS DENIED: Level 2 Keycard required.",
+            "danger"
+        )
 
-    # Check if the terminal has already been restored.
-    elif player.terminal_restored:
+        return
 
-        print("The terminal has already been restored.")
+    # Prevent the terminal from being restored multiple times.
+    if player.terminal_restored:
 
-    else:
+        display_message(
+            "The security terminal has already been restored.",
+            "warning"
+        )
 
-        # Restoring the terminal takes ten minutes.
-        player.change_resource("time", -10)
+        return
 
-        # Check if the player has run out of time.
-        if player.time <= 0:
+    display_message(
+        "Level 2 Keycard accepted.",
+        "success"
+    )
 
-            print("The lockdown completes before you finish repairs!")
+    display_message(
+        "Restoring the security terminal..."
+    )
 
-            return
+    # Restoring the terminal consumes ten minutes.
+    player.change_resource("time", -10)
 
-        # Reduce the security alert after restoring the terminal.
-        player.change_resource("security", -5)
+    # Stop the restoration if time runs out.
+    if player.time <= 0:
 
-        # Update the player's mission progress.
-        player.terminal_restored = True
+        display_message(
+            "Permanent lockdown activated!",
+            "danger"
+        )
 
-        print("ACCESS GRANTED. Security terminal restored!")
+        return
+
+    # Restoring the terminal reduces the security alert level.
+    player.change_resource("security", -5)
+
+    player.terminal_restored = True
+
+    display_message(
+        "SECURITY TERMINAL RESTORED",
+        "success"
+    )
+
+    display_message(
+        "Security alert decreased by 5.",
+        "success"
+    )
+
+    display_message(
+        "Server room access has been unlocked.",
+        "success"
+    )
 
 
 def server_room(player: Player) -> None:
-    """Repair the main network after the terminal has been restored."""
+    """Allow the player to restore the facility network."""
 
-    # Check if the security terminal has been restored.
+    # The security terminal must be restored first.
     if not player.terminal_restored:
 
-        print("The server room remains locked until the terminal is restored.")
+        display_message(
+            "ACCESS DENIED: The server room is locked.",
+            "danger"
+        )
 
-    # Check if the player has the repair tools.
-    elif not player.has_item("Repair Tools"):
+        display_message(
+            "Restore the security terminal first.",
+            "warning"
+        )
 
-        print("You need repair tools from the storage room.")
+        return
 
-    # Prevent the player from restoring the network more than once.
-    elif player.network_restored:
+    # The player needs repair tools to restore the network.
+    if not player.has_item("Repair Tools"):
 
-        print("The network is already restored.")
+        display_message(
+            "Repair Tools are required to restore the network.",
+            "warning"
+        )
 
-    else:
+        return
 
-        # Repairing the network takes ten minutes.
-        player.change_resource("time", -10)
+    # Prevent the network from being restored multiple times.
+    if player.network_restored:
 
-        # Check if the player has run out of time.
-        if player.time <= 0:
+        display_message(
+            "The network has already been restored.",
+            "warning"
+        )
 
-            print("The lockdown completes before the network can reboot!")
+        return
 
-            return
+    display_message(
+        "Repair Tools detected.",
+        "success"
+    )
 
-        # Restore the system integrity to 100 percent.
-        player.change_resource("integrity", 24.5)
+    display_message(
+        "Restoring the facility network..."
+    )
 
-        # Update the player's mission progress.
-        player.network_restored = True
+    # Repairing the network consumes ten minutes.
+    player.change_resource("time", -10)
 
-        print("Network restored! Emergency exit controls are online.")
+    # Stop the repair if the facility enters lockdown.
+    if player.time <= 0:
+
+        display_message(
+            "Permanent lockdown activated!",
+            "danger"
+        )
+
+        return
+
+    # Restore the remaining system integrity.
+    player.change_resource("integrity", 24.5)
+
+    player.network_restored = True
+
+    display_message(
+        "NETWORK RESTORED",
+        "success"
+    )
+
+    display_message(
+        "System integrity increased by 24.5%.",
+        "success"
+    )
+
+    display_message(
+        "The emergency exit has been unlocked.",
+        "success"
+    )
 
 
 def emergency_exit(player: Player) -> None:
-    """Allow the player to escape after restoring the network."""
+    """Allow the player to escape the facility."""
 
-    # Check if the network has been restored.
+    # The player cannot escape until the network is restored.
     if not player.network_restored:
 
-        print("Exit locked. Restore the main network first.")
+        display_message(
+            "ACCESS DENIED: Emergency exit locked.",
+            "danger"
+        )
 
-    else:
+        display_message(
+            "Restore the facility network before escaping.",
+            "warning"
+        )
 
-        # Mark the player as having escaped.
-        player.escaped = True
+        return
 
-        print("The emergency doors open. You reach the surface!")
+    # Mark the player as having successfully escaped.
+    player.escaped = True
 
-
-def hallway(player: Player, world: dict[str, Location]) -> bool:
-    """Display the hallway menu and process the player's next action."""
-
-    # Get the main hallway Location object.
-    location = world["Main Hallway"]
-
-    # Update the player's current location.
-    player.move_to(location.name)
-
-    # Mark the location as visited and display its information.
-    location.enter()
-
-    print("1. Access Security Terminal")
-    print("2. Enter Storage Room")
-    print("3. Enter Server Room")
-    print("4. Approach Emergency Exit")
-    print("5. View Player Status")
-    print("6. Use Medical Kit")
-    print("7. End Exploration")
-
-    # Get a valid choice from the player.
-    choice = get_choice(
-        "Choose (1-7): ",
-        tuple("1234567")
+    display_message(
+        "Emergency exit unlocked.",
+        "success"
     )
 
-    # Check if the choice leads to another location.
+    display_message(
+        "You have successfully escaped the facility!",
+        "success"
+    )
+
+
+def hallway(
+    player: Player,
+    world: dict[str, Location]
+) -> bool:
+    """Manage exploration from the main hallway."""
+
+    # Retrieve the main hallway from the game world.
+    location = world["Main Hallway"]
+
+    player.move_to(location.name)
+
+    location.enter()
+
+    # Display the available exploration options using Rich.
+    display_menu(
+        "Main Hallway",
+        {
+            "1": "Security Terminal",
+            "2": "Storage Room",
+            "3": "Server Room",
+            "4": "Emergency Exit",
+            "5": "View Player Status",
+            "6": "Use Medical Kit",
+            "7": "End Exploration"
+        }
+    )
+
+    choice = get_choice(
+        "Choose (1-7): ",
+        ("1", "2", "3", "4", "5", "6", "7")
+    )
+
+    # Check whether the player selected another location.
     if choice in location.exits:
 
-        # Get the destination Location object.
-        destination = world[location.exits[choice]]
+        destination_name = location.exits[choice]
 
-        # Prevent access to the locked server room.
+        destination = world[destination_name]
+
+        # Prevent the player from entering a locked server room.
         if choice == "3" and not player.terminal_restored:
 
             server_room(player)
@@ -325,10 +450,9 @@ def hallway(player: Player, world: dict[str, Location]) -> bool:
         # Move the player to the selected location.
         player.move_to(destination.name)
 
-        # Display the location and mark it as visited.
         destination.enter()
 
-        # Perform the action for the selected location.
+        # Perform the interaction for the selected location.
         if choice == "1":
 
             security_terminal(player)
@@ -350,7 +474,7 @@ def hallway(player: Player, world: dict[str, Location]) -> bool:
 
             player.move_to(destination.exits["back"])
 
-    # Display the player's current information.
+    # Display the player's resources and inventory.
     elif choice == "5":
 
         player.show_status()
@@ -360,17 +484,32 @@ def hallway(player: Player, world: dict[str, Location]) -> bool:
 
         if player.use_medkit():
 
-            print("Medical kit used. Health restored by up to 25.")
+            display_message(
+                "Medical Kit successfully used.",
+                "success"
+            )
+
+            display_message(
+                f"Current health: {player.health}/100",
+                "success"
+            )
 
         else:
 
-            print("No medical kit available, or health is already full.")
+            display_message(
+                "Medical Kit unavailable or health is already full.",
+                "warning"
+            )
 
-    # Allow the player to voluntarily end the game.
-    else:
+    # End exploration and return to the main game loop.
+    elif choice == "7":
 
-        print("You ended the investigation.")
+        display_message(
+            "You have chosen to end exploration.",
+            "warning"
+        )
 
         return False
 
+    # Continue the game.
     return True
