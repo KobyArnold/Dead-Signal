@@ -4,9 +4,18 @@
 
 from item import Item
 from display import display_status
+from math import isfinite
 
 
 class Player:
+    """Store the specialist's resources and mission progress."""
+
+    RESOURCE_LIMITS = {
+        "health": 100,
+        "security": 100,
+        "time": 60,
+        "integrity": 100
+    }
 
     def __init__(self, name: str) -> None:
         """Initialize the player and their starting resources."""
@@ -15,7 +24,7 @@ class Player:
 
         self.health = 100
         self.security = 10
-        self.time = 60
+        self.time = self.RESOURCE_LIMITS["time"]
         self.integrity = 75.5
 
         self.current_location = "Main Hallway"
@@ -30,13 +39,20 @@ class Player:
         """Increase or decrease a player's resource."""
 
         # Make sure the resource exists before changing it.
-        if resource not in ("health", "security", "time", "integrity"):
+        if resource not in self.RESOURCE_LIMITS:
             raise ValueError("Invalid player resource.")
+
+        # Prevent invalid numerical values.
+        if not isfinite(amount):
+            raise ValueError("Resource change must be finite.")
 
         current_value = getattr(self, resource)
 
-        # Keep resources between 0 and 100.
-        new_value = max(0, min(100, current_value + amount))
+        # Time has a different maximum from the other resources.
+        maximum = self.RESOURCE_LIMITS[resource]
+
+        # Prevent resources from going outside their boundaries.
+        new_value = max(0, min(maximum, current_value + amount))
 
         setattr(self, resource, new_value)
 
@@ -109,7 +125,6 @@ class Player:
         """Display the player's status using the Rich library."""
 
         # The display module handles all visual formatting.
-        # This keeps the player logic separate from the interface.
         display_status(self)
 
     def mission_result(self) -> str:

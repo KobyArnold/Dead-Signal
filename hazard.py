@@ -17,6 +17,14 @@ class Hazard:
     ) -> None:
         """Initialize a hazard and its effects."""
 
+        # Make sure the hazard affects a supported resource.
+        if resource not in ("health", "security"):
+            raise ValueError("Invalid hazard resource.")
+
+        # Prevent negative hazard values.
+        if severity < 0:
+            raise ValueError("Hazard severity cannot be negative.")
+
         self.name = name
         self.description = description
         self.resource = resource
@@ -36,15 +44,21 @@ class Hazard:
         # Some hazards cause damage to the player.
         if self.resource == "health":
 
+            # Store the previous health to calculate actual damage.
+            previous = player.health
+
             player.take_damage(self.severity)
 
             display_message(
-                f"Health decreased by {self.severity}.",
+                f"Health decreased by {previous - player.health:g}.",
                 "danger"
             )
 
         # Other hazards increase the security alert level.
         elif self.resource == "security":
+
+            # Store the previous security level.
+            previous = player.security
 
             player.change_resource(
                 "security",
@@ -52,6 +66,6 @@ class Hazard:
             )
 
             display_message(
-                f"Security alert increased by {self.severity}.",
+                f"Security alert increased by {player.security - previous:g}.",
                 "danger"
             )

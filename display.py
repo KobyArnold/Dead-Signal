@@ -2,10 +2,18 @@
 # This file uses the Rich external library to improve
 # the visual appearance of the game in the terminal.
 
+from typing import TYPE_CHECKING
+
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
+
+
+# Import Player for type checking without causing
+# a circular import between player.py and display.py.
+if TYPE_CHECKING:
+    from player import Player
 
 
 # Create a console object that can be used throughout the game.
@@ -16,7 +24,11 @@ def display_title() -> None:
     """Display the game's title and emergency lockdown message."""
 
     title = Text("D E A D  S I G N A L", style="bold cyan")
-    title.append("\nEMERGENCY LOCKDOWN ACTIVE", style="bold red")
+
+    title.append(
+        "\nEMERGENCY LOCKDOWN ACTIVE",
+        style="bold red"
+    )
 
     console.print(
         Panel(
@@ -64,15 +76,17 @@ def create_resource_bar(
     # Create the filled and empty sections of the bar.
     bar = Text()
 
-    bar.append("█" * filled, style=color)
-    bar.append("░" * empty, style="bright_black")
+    # Unicode escape sequences prevent encoding problems
+    # when moving the Python files between computers.
+    bar.append("\u2588" * filled, style=color)
+    bar.append("\u2591" * empty, style="bright_black")
 
     bar.append(f" {value:g}/{maximum:g}")
 
     return bar
 
 
-def display_status(player) -> None:
+def display_status(player: "Player") -> None:
     """Display the player's resources, inventory, and objectives."""
 
     console.print(
@@ -105,9 +119,14 @@ def display_status(player) -> None:
         create_resource_bar(player.security, 100, "red")
     )
 
+    # Use the maximum time defined in the Player class.
     table.add_row(
         "Time Remaining",
-        create_resource_bar(player.time, 60, "yellow")
+        create_resource_bar(
+            player.time,
+            player.RESOURCE_LIMITS["time"],
+            "yellow"
+        )
     )
 
     table.add_row(
@@ -121,7 +140,7 @@ def display_status(player) -> None:
     display_objectives(player)
 
 
-def display_inventory(player) -> None:
+def display_inventory(player: "Player") -> None:
     """Display the player's current inventory."""
 
     table = Table(title="Inventory", border_style="cyan")
@@ -132,11 +151,17 @@ def display_inventory(player) -> None:
 
     # Display a message if the player has no items.
     if not player.inventory:
-        table.add_row("Empty", "-", "No items collected.")
+
+        table.add_row(
+            "Empty",
+            "-",
+            "No items collected."
+        )
 
     else:
 
         for item in player.inventory:
+
             table.add_row(
                 item.name,
                 item.category,
@@ -146,7 +171,7 @@ def display_inventory(player) -> None:
     console.print(table)
 
 
-def display_objectives(player) -> None:
+def display_objectives(player: "Player") -> None:
     """Display the completion status of each mission objective."""
 
     table = Table(

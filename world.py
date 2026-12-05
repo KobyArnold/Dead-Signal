@@ -123,12 +123,49 @@ def get_choice(
         choice = input(prompt).strip()
 
         if choice in options:
+
             return choice
 
         display_message(
             "Invalid selection. Please try again.",
             "warning"
         )
+
+
+def spend_time(
+    player: Player,
+    minutes: int,
+    action: str
+) -> bool:
+    """Consume time and report whether the mission can continue."""
+
+    # Store the player's remaining time before the action.
+    previous = player.time
+
+    # Reduce the player's remaining time.
+    player.change_resource("time", -minutes)
+
+    # Calculate the actual amount of time that was consumed.
+    # This prevents displaying incorrect values when time reaches zero.
+    time_consumed = previous - player.time
+
+    display_message(
+        f"{action} consumed {time_consumed:g} minutes.",
+        "warning"
+    )
+
+    # Stop the action if the facility enters permanent lockdown.
+    if player.time <= 0:
+
+        display_message(
+            "Permanent lockdown activated!",
+            "danger"
+        )
+
+        return False
+
+    # Allow the action to continue if time remains.
+    return True
 
 
 def search_locker(
@@ -149,20 +186,8 @@ def search_locker(
         return
 
     # Searching a locker consumes five minutes.
-    player.change_resource("time", -5)
-
-    display_message(
-        "Searching the locker consumed 5 minutes.",
-        "warning"
-    )
-
-    # Stop the interaction if the facility enters lockdown.
-    if player.time <= 0:
-
-        display_message(
-            "Permanent lockdown activated!",
-            "danger"
-        )
+    # Stop the search if the player runs out of time.
+    if not spend_time(player, 5, "Searching the locker"):
 
         return
 
@@ -255,21 +280,18 @@ def security_terminal(player: Player) -> None:
     )
 
     # Restoring the terminal consumes ten minutes.
-    player.change_resource("time", -10)
-
-    # Stop the restoration if time runs out.
-    if player.time <= 0:
-
-        display_message(
-            "Permanent lockdown activated!",
-            "danger"
-        )
+    # Stop the restoration if the player runs out of time.
+    if not spend_time(player, 10, "Restoring the terminal"):
 
         return
+
+    # Store the previous security alert level.
+    previous = player.security
 
     # Restoring the terminal reduces the security alert level.
     player.change_resource("security", -5)
 
+    # Mark the first mission objective as completed.
     player.terminal_restored = True
 
     display_message(
@@ -277,8 +299,9 @@ def security_terminal(player: Player) -> None:
         "success"
     )
 
+    # Display the actual amount of security that was reduced.
     display_message(
-        "Security alert decreased by 5.",
+        f"Security alert decreased by {previous - player.security:g}.",
         "success"
     )
 
@@ -336,21 +359,18 @@ def server_room(player: Player) -> None:
     )
 
     # Repairing the network consumes ten minutes.
-    player.change_resource("time", -10)
-
-    # Stop the repair if the facility enters lockdown.
-    if player.time <= 0:
-
-        display_message(
-            "Permanent lockdown activated!",
-            "danger"
-        )
+    # Stop the repair if the player runs out of time.
+    if not spend_time(player, 10, "Repairing the network"):
 
         return
+
+    # Store the previous system integrity.
+    previous = player.integrity
 
     # Restore the remaining system integrity.
     player.change_resource("integrity", 24.5)
 
+    # Mark the second mission objective as completed.
     player.network_restored = True
 
     display_message(
@@ -358,8 +378,12 @@ def server_room(player: Player) -> None:
         "success"
     )
 
+    # Calculate the actual amount of integrity restored.
+    integrity_restored = player.integrity - previous
+
     display_message(
-        "System integrity increased by 24.5%.",
+        f"System integrity increased by "
+        f"{integrity_restored:g} percentage points.",
         "success"
     )
 
@@ -447,6 +471,13 @@ def hallway(
 
             return True
 
+        # Traveling to another location consumes two minutes.
+        # This makes unnecessary exploration more dangerous
+        # and allows the player to naturally run out of time.
+        if not spend_time(player, 2, "Travel"):
+
+            return True
+
         # Move the player to the selected location.
         player.move_to(destination.name)
 
@@ -470,11 +501,13 @@ def hallway(
             emergency_exit(player)
 
         # Return to the hallway if the mission is still active.
+        # Returning does not consume additional time.
         if player.mission_result() == "ONGOING":
 
             player.move_to(destination.exits["back"])
 
     # Display the player's resources and inventory.
+    # Viewing the player's status does not consume time.
     elif choice == "5":
 
         player.show_status()

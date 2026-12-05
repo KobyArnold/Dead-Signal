@@ -6,7 +6,7 @@ from player import Player
 from world import create_world, hallway, get_choice
 from persistence import save_game, load_game
 
-# Import the new Rich display functions.
+# Import the Rich display functions.
 from display import (
     display_title,
     display_menu,
@@ -18,7 +18,8 @@ from display import (
 def introduction() -> str:
     """Introduce the game's story and collect the player's name."""
 
-    display_title()
+    # The title is already displayed in the main menu,
+    # so it does not need to be displayed again.
 
     display_message("The year is 2042.")
 
@@ -55,12 +56,17 @@ def main() -> None:
         }
     )
 
-    choice = get_choice("Choose (1-3): ", ("1", "2", "3"))
+    choice = get_choice(
+        "Choose (1-3): ",
+        ("1", "2", "3")
+    )
 
     # Allow the player to exit from the main menu.
     if choice == "3":
 
-        display_message("Thank you for playing Dead Signal!")
+        display_message(
+            "Thank you for playing Dead Signal!"
+        )
 
         return
 
@@ -76,10 +82,13 @@ def main() -> None:
                 "success"
             )
 
-            display_message(f"Welcome back, {player.name}!")
+            display_message(
+                f"Welcome back, {player.name}!"
+            )
 
             player.show_status()
 
+        # Handle missing files, corrupted JSON, and invalid save data.
         except (OSError, ValueError, KeyError, TypeError) as error:
 
             display_message(
@@ -101,16 +110,19 @@ def main() -> None:
             "success"
         )
 
-        player.show_status()
-
         display_message(
             "Five minutes have passed since the lockdown began.",
             "warning"
         )
 
+        # Apply the initial lockdown penalties.
         player.change_resource("time", -5)
 
         player.change_resource("security", 5)
+
+        # Display the player's status after applying the penalties.
+        # This ensures the displayed information is accurate.
+        player.show_status()
 
     playing = True
 
@@ -143,8 +155,11 @@ def main() -> None:
                     "success"
                 )
 
-                display_message("Save file: savegame.json")
+                display_message(
+                    "Save file: savegame.json"
+                )
 
+            # Handle errors that prevent the save file from being written.
             except OSError as error:
 
                 display_message(
@@ -162,9 +177,12 @@ def main() -> None:
     # Display the final mission result using Rich.
     display_mission_result(player.mission_result())
 
+    # Display the player's final resources and objectives.
     player.show_status()
 
-    display_message("Thank you for playing Dead Signal!")
+    display_message(
+        "Thank you for playing Dead Signal!"
+    )
 
 
 # Start the game when this file is executed.
