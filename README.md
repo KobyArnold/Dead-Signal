@@ -2,452 +2,1030 @@
 
 ## Project Overview
 
-Dead Signal is a Python-based, text-driven cybersecurity survival
-game developed for the MS539 Core Developer Track.
+Dead Signal is a cybersecurity-themed, text-based adventure and
+survival game developed using Python for the MS539 Core Developer
+Track at the University of Advancing Technology.
 
-The game takes place in the year 2042 inside an underground research
-facility. A network failure has caused an emergency lockdown, trapping
-the player inside the facility. The player must explore different
-locations, collect equipment, avoid hazards, restore the security
-terminal, repair the network, and escape before time runs out.
+The game takes place in the year 2042 inside an underground
+research facility. A critical network failure has activated an
+emergency lockdown, trapping the player inside the facility.
 
-The project uses object-oriented programming to organize gameplay
-mechanics and the Rich Python library to improve the terminal interface.
+The player takes on the role of a specialist responsible for
+restoring the facility's network and escaping before permanent
+lockdown occurs.
 
-## Current Features
+Throughout the game, the player must explore locations, collect
+items, manage resources, encounter environmental hazards, and
+complete mission objectives.
 
-- Interactive terminal-based gameplay
-- Object-oriented programming
-- Player health and resource management
-- Inventory and item collection
-- Multiple explorable locations
-- Random events and environmental hazards
-- Security terminal restoration
-- Network restoration
-- Mission objectives
-- Win and loss conditions
-- Input validation and exception handling
-- JSON-based saving and loading
-- Color-coded terminal messages
-- Formatted menus and inventory tables
-- Visual resource progress bars
-- Formatted mission completion screens
+The player's decisions determine whether the mission succeeds
+or fails.
+
+---
+
+## Project Information
+
+| Information | Description |
+|---|---|
+| Project Name | Dead Signal |
+| Developer | Koby Arnold |
+| University | University of Advancing Technology |
+| Course | MS539 |
+| Development Track | Core Developer Track |
+| Programming Language | Python |
+| External Library | Rich |
+| Testing Framework | Pytest |
+| Data Storage | JSON |
+| Version Control | Git and GitHub |
+| Project Status | Final Course Submission |
+
+---
+
+## Game Features
+
+- Cybersecurity-themed adventure and survival gameplay.
+- Five interconnected locations.
+- Interactive terminal-based menus.
+- Player health and resource management.
+- Time-based survival mechanics.
+- Security alert management.
+- System integrity management.
+- Collectible and usable inventory items.
+- Random environmental hazards.
+- Location access restrictions.
+- Multiple mission objectives.
+- Functional winning and losing conditions.
+- Persistent save and load functionality.
+- Save file validation and exception handling.
+- Rich terminal interface integration.
+- Object-oriented programming.
+- Modular Python project structure.
+- 88 automated tests using pytest.
+
+---
 
 ## Project Structure
 
 ```text
 Dead-Signal/
-│
-├── main.py
-├── player.py
-├── world.py
-├── item.py
-├── location.py
-├── hazard.py
-├── events.py
-├── persistence.py
-├── display.py
-├── requirements.txt
-├── README.md
-└── .gitignore
+|
+|-- tests/
+|   |-- test_player.py
+|   |-- test_inventory.py
+|   |-- test_game_logic.py
+|   |-- test_persistence.py
+|   |-- test_regression.py
+|   |-- test_display.py
+|
+|-- .gitignore
+|-- display.py
+|-- events.py
+|-- hazard.py
+|-- item.py
+|-- location.py
+|-- main.py
+|-- persistence.py
+|-- player.py
+|-- README.md
+|-- requirements.txt
+|-- world.py
 ```
 
-## File Descriptions
+The game automatically creates a `savegame.json` file when the
+player saves their progress.
+
+Local saved games, virtual environments, Python cache files,
+and temporary testing files are excluded from version control.
+
+---
+
+## Python Module Responsibilities
 
 | File | Description |
-| --- | --- |
-| main.py | Controls the main menu, gameplay loop, and mission results. |
-| player.py | Manages player resources, inventory, and mission progress. |
-| world.py | Controls locations, exploration, and game interactions. |
-| item.py | Defines collectible items and their properties. |
-| location.py | Defines locations, exits, items, and hazards. |
-| hazard.py | Defines hazards and their effects on the player. |
-| events.py | Controls randomly occurring events. |
-| persistence.py | Handles saving and loading game progress. |
+|---|---|
+| main.py | Controls application startup, the main menu, and the gameplay loop. |
+| player.py | Manages player resources, inventory, location, and mission status. |
+| world.py | Creates the game world and manages navigation and mission objectives. |
+| item.py | Defines collectible inventory items. |
+| location.py | Defines locations, exits, items, hazards, and exploration status. |
+| hazard.py | Defines environmental hazards and their effects. |
+| events.py | Controls random gameplay events. |
+| persistence.py | Handles saving, loading, and validating persistent game data. |
 | display.py | Manages the terminal interface using Rich. |
-| requirements.txt | Lists the project's external dependencies. |
-| .gitignore | Prevents unnecessary local files from being uploaded. |
+| requirements.txt | Documents required Python dependencies. |
+| .gitignore | Prevents unnecessary local files from being uploaded to GitHub. |
+| README.md | Provides project documentation and instructions. |
 
-## Requirements
+---
 
-- Python 3.10 or newer
-- Python Package Installer (pip)
+## Installation Requirements
+
+The following software is required to install and run Dead Signal:
+
+- Python
+- Python package installer (pip)
 - Rich
 - Pytest for automated testing
-- Git for version control
 
-## Installation
+Git is also recommended for cloning the repository and managing
+the project's version history.
 
-Clone the GitHub repository or download the project files.
+The final project was tested using the following environment:
 
-Open the project directory in Visual Studio Code.
+| Software | Version |
+|---|---|
+| Python | 3.15.2 |
+| Rich | 15.0.0 |
+| Pytest | 9.2.0 |
+| Operating System | Windows |
 
-Create a Python virtual environment:
+Other Python versions and operating systems may work, but the
+environment listed above was used for final validation.
+
+---
+
+## Installation Instructions
+
+### Step 1: Download the Project
+
+Download or clone the Dead Signal repository from GitHub.
+
+Open the project folder using Visual Studio Code or another
+Python-compatible development environment.
+
+Open a terminal inside the project directory.
+
+### Step 2: Create a Virtual Environment
 
 ```powershell
 python -m venv .venv
 ```
 
-Activate the virtual environment:
+### Step 3: Activate the Virtual Environment
+
+For Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the required dependencies:
+If PowerShell prevents the virtual environment from activating,
+the execution policy can temporarily be changed for the current
+terminal session.
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate the virtual environment again.
+
+For macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+### Step 4: Install Dependencies
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-If Rich needs to be installed separately, use:
+### Step 5: Verify Dependencies
 
 ```powershell
-python -m pip install rich
+python -m pip check
 ```
+
+The expected result is:
+
+```text
+No broken requirements found.
+```
+
+---
 
 ## Running the Game
 
-Open the terminal inside the project directory and run:
+After installing the required dependencies, execute:
 
 ```powershell
 python main.py
 ```
 
-The player will be presented with three options:
+The Dead Signal main menu will appear in the terminal.
 
-1. New Game
-2. Load Game
-3. Exit Game
+---
 
 ## How to Play
 
-The player must explore the research facility while managing health,
-security alert levels, remaining time, and system integrity.
+The player's primary objective is to restore the facility's
+network and escape before permanent lockdown occurs.
 
-To successfully complete the mission, the player must:
+The player must:
 
-1. Explore the storage room.
-2. Collect the Level 2 Keycard.
-3. Collect the Repair Tools.
-4. Restore the security terminal.
-5. Enter the server room.
-6. Restore the facility network.
-7. Escape through the emergency exit.
+1. Explore the research facility.
+2. Locate the Level 2 Keycard.
+3. Locate the Repair Tools.
+4. Manage health, security, and remaining time.
+5. Restore the Security Terminal.
+6. Restore the facility's network.
+7. Escape through the Emergency Exit.
 
-The player can also collect a Medical Kit to restore lost health.
+The player can also collect a Medical Kit to restore health
+after encountering environmental hazards.
+
+---
+
+## Game Controls
+
+Dead Signal uses numbered terminal menu selections.
+
+Enter the number associated with the desired action and press
+Enter.
+
+### Main Menu
+
+| Input | Action |
+|---|---|
+| 1 | Start a new game |
+| 2 | Load a saved game |
+| 3 | Exit the application |
+
+### Main Hallway
+
+| Input | Action |
+|---|---|
+| 1 | Visit the Security Terminal |
+| 2 | Visit the Storage Room |
+| 3 | Visit the Server Room |
+| 4 | Visit the Emergency Exit |
+| 5 | View player status |
+| 6 | Use a Medical Kit |
+| 7 | End exploration |
+
+### Storage Room
+
+| Input | Action |
+|---|---|
+| 1 | Search Locker 1 |
+| 2 | Search Locker 2 |
+| 3 | Search Locker 3 |
+| 4 | Return to the Main Hallway |
+
+### Saving the Game
+
+When ending exploration during an ongoing mission, the player
+will be asked whether they want to save their progress.
+
+| Input | Action |
+|---|---|
+| y | Save the current game |
+| n | Exit without saving |
+
+Invalid menu selections are handled through input validation.
+The player will be asked to enter another selection instead
+of the application crashing.
+
+---
 
 ## Player Resources
 
-| Resource | Starting Value | Description |
-| --- | --- | --- |
-| Health | 100 | Determines the player's survival. |
-| Security Alert | 10 | Represents the facility's security alert level. |
-| Time Remaining | 60 minutes | Determines how long the player has to escape. |
-| System Integrity | 75.5% | Represents the condition of the facility network. |
+The player must manage four primary resources throughout
+the game.
 
-Five minutes are removed and the security alert increases by five
-when a new game begins.
+| Resource | Initial Value | Maximum Value |
+|---|---:|---:|
+| Health | 100 | 100 |
+| Security Alert | 10 | 100 |
+| Time Remaining | 60 | 60 |
+| System Integrity | 75.5 | 100 |
 
-The player's resources are displayed using colored progress bars
-through the Rich library.
+### Initial Lockdown Penalty
 
-## Game Locations
+When starting a new game, the emergency lockdown applies
+the following penalties:
 
-- Main Hallway
-- Storage Room
-- Security Terminal
-- Server Room
-- Emergency Exit
+- Remaining time decreases by five minutes.
+- Security alert level increases by five.
 
-Each location provides different interactions that help the player
-progress through the mission.
+The player's actual starting resources after the initial
+lockdown penalty are:
+
+| Resource | Starting Gameplay Value |
+|---|---:|
+| Health | 100 |
+| Security Alert | 15 |
+| Time Remaining | 55 |
+| System Integrity | 75.5 |
+
+### Health
+
+Health represents the player's physical condition.
+
+Environmental hazards can decrease the player's health.
+Medical Kits can restore health.
+
+If health reaches zero, the player loses the mission.
+
+### Security Alert
+
+The security alert level represents how close the facility's
+automated security systems are to capturing the player.
+
+Security alarms can increase the security alert level.
+
+If the security alert level reaches 100, the player loses
+the mission.
+
+### Time Remaining
+
+Remaining time represents how long the player has before
+permanent lockdown occurs.
+
+Exploration, locker searches, and mission objectives consume
+time.
+
+If remaining time reaches zero, the player loses the mission.
+
+### System Integrity
+
+System integrity represents the condition of the facility's
+network infrastructure.
+
+Restoring the facility's network increases system integrity
+to its maximum value.
+
+---
+
+## Game World
+
+Dead Signal contains five connected locations.
+
+```text
+                 Security Terminal
+                         |
+                         |
+Storage Room ----- Main Hallway ----- Server Room
+                         |
+                         |
+                  Emergency Exit
+```
+
+### Main Hallway
+
+The Main Hallway is the player's starting location and
+provides access to the other areas of the facility.
+
+The player can also view their status, use a Medical Kit,
+or end exploration from this location.
+
+### Storage Room
+
+The Storage Room contains three lockers with important
+equipment and supplies.
+
+The player can collect the Level 2 Keycard, Medical Kit,
+and Repair Tools.
+
+Searching lockers may also trigger random environmental
+hazards.
+
+### Security Terminal
+
+The Security Terminal controls access to the Server Room.
+
+The player must collect the Level 2 Keycard before restoring
+the Security Terminal.
+
+### Server Room
+
+The Server Room contains the facility's damaged network
+infrastructure.
+
+The player must restore the Security Terminal and collect
+the Repair Tools before restoring the network.
+
+### Emergency Exit
+
+The Emergency Exit allows the player to escape the facility.
+
+The exit remains locked until the facility's network has
+been restored.
+
+---
+
+## Time Management
+
+The final gameplay implementation includes time penalties
+to make exploration and resource management more meaningful.
+
+| Action | Time Consumed |
+|---|---:|
+| Initial emergency lockdown | 5 minutes |
+| Entering an accessible location | 2 minutes |
+| Searching an unopened locker | 5 minutes |
+| Restoring the Security Terminal | 10 minutes |
+| Restoring the facility network | 10 minutes |
+| Returning to the Main Hallway | 0 minutes |
+| Viewing player status | 0 minutes |
+| Using a Medical Kit | 0 minutes |
+| Searching an already opened locker | 0 minutes |
+
+Attempting to enter the locked Server Room does not consume
+travel time.
+
+Players must manage their remaining time carefully because
+unnecessary exploration can result in permanent lockdown.
+
+---
 
 ## Inventory System
 
-The player can collect and store items throughout the game.
+The player can collect and use items throughout the game.
 
-| Item | Purpose |
-| --- | --- |
-| Level 2 Keycard | Provides access to the security terminal. |
-| Medical Kit | Restores up to 25 health. |
-| Repair Tools | Allows the player to restore the facility network. |
+| Item | Category | Purpose |
+|---|---|---|
+| Level 2 Keycard | Access | Allows the Security Terminal to be restored. |
+| Medical Kit | Medical | Restores up to 25 health. |
+| Repair Tools | Equipment | Allows the facility's network to be restored. |
 
-The inventory system prevents duplicate items from being collected.
-Medical Kits are removed from the inventory after being successfully
-used.
+The inventory system prevents duplicate items from being
+collected.
 
-## Random Events and Hazards
+Once an item is collected from a locker, it is removed
+from that location.
 
-Searching storage room lockers can trigger random events.
+Medical Kits are removed from the player's inventory after
+successful use.
 
-The current hazards include:
+A Medical Kit is not consumed if the player already has
+maximum health.
 
-- Electrical Sparks: Reduces player health by 10.
-- Security Alarm: Increases the security alert level by 10.
+---
 
-Random events make exploration less predictable and require the
-player to manage their resources carefully.
+## Hazards and Random Events
 
-## Win and Loss Conditions
+Random events can occur when the player successfully
+searches a locker in the Storage Room.
 
-### Winning
+Each successful locker search has a 50 percent chance of
+triggering a hazard.
 
-The player wins by restoring the security terminal, repairing the
-facility network, and escaping through the emergency exit.
+| Hazard | Effect |
+|---|---|
+| Electrical Sparks | Decreases health by up to 10. |
+| Security Alarm | Increases security alert by up to 10. |
 
-### Losing
+The random event system can also determine that no hazard
+occurs.
 
-The player loses if any of the following conditions occur:
+Hazard notifications display the actual resource change
+applied to the player.
+
+Player resources cannot exceed their defined maximum values
+or decrease below zero.
+
+---
+
+## Winning the Game
+
+The player wins the game by completing all three mission
+objectives:
+
+1. Restore the Security Terminal.
+2. Restore the facility's network.
+3. Escape through the Emergency Exit.
+
+The winning mission result is:
+
+```text
+WIN: You restored the network and escaped!
+```
+
+---
+
+## Losing the Game
+
+The player can lose the mission if any of the following
+conditions occur:
 
 - Health reaches zero.
-- Time remaining reaches zero.
-- Security alert reaches 100.
+- Security alert level reaches 100.
+- Remaining time reaches zero.
+
+Possible losing mission results include:
+
+```text
+LOSE: Permanent lockdown activated.
+```
+
+```text
+LOSE: Your health reached zero.
+```
+
+```text
+LOSE: Automated security captured you.
+```
+
+The final gameplay implementation allows permanent lockdown
+to occur naturally through unnecessary exploration.
+
+---
 
 ## Saving and Loading
 
-Dead Signal uses JSON to save and load game progress.
+Dead Signal uses JSON to provide persistent gameplay.
 
-When the player voluntarily ends exploration, they are given the
-option to save their progress.
-
-The following information is saved:
-
-- Player name
-- Health
-- Security alert
-- Time remaining
-- System integrity
-- Current location
-- Inventory
-- Mission objectives
-- Visited locations
-- Remaining locker items
-
-Saved information is stored in:
+When the player saves the game, the application creates a
+file named:
 
 ```text
 savegame.json
 ```
 
-To continue a saved game, launch the game and select Load Game
-from the main menu.
+The saved file contains:
 
-The game includes exception handling for missing or invalid save files.
+- Player name.
+- Health.
+- Security alert level.
+- Remaining time.
+- System integrity.
+- Current location.
+- Inventory items.
+- Mission objective progress.
+- Previously visited locations.
+- Remaining collectible items.
+
+To continue a saved game:
+
+1. Launch Dead Signal.
+2. Select Load Game from the main menu.
+3. Continue playing from the restored game state.
+
+The game currently supports one save slot.
+
+Saving another game can overwrite the existing save file.
+
+---
+
+## Save File Validation and Exception Handling
+
+The persistence system validates saved game information
+before restoring the player's progress.
+
+The application checks for:
+
+- Missing save files.
+- Malformed JSON.
+- Missing player or world information.
+- Invalid resource values.
+- Invalid numerical resource types.
+- Unknown player locations.
+- Invalid mission progression.
+- Duplicate inventory items.
+- Invalid inventory information.
+- Invalid world information.
+- Unknown or duplicate locker identifiers.
+
+If a saved game cannot be loaded, the application displays
+an error message and exits gracefully.
+
+The validation system improves reliability but is not
+designed to prevent deliberate save file modification.
+
+---
 
 ## Object-Oriented Programming
 
-Dead Signal uses four primary classes to organize the game's logic.
+Dead Signal uses four primary classes to organize gameplay
+information and functionality.
 
 ### Player Class
 
-Manages player resources, inventory, movement, and mission progress.
+The Player class manages:
+
+- Player name.
+- Health.
+- Security alert level.
+- Remaining time.
+- System integrity.
+- Inventory.
+- Current location.
+- Mission objectives.
+- Winning and losing conditions.
 
 ### Item Class
 
-Defines collectible items, descriptions, categories, and values.
+The Item class represents collectible objects.
+
+Each item contains:
+
+- Name.
+- Description.
+- Category.
+- Value.
 
 ### Location Class
 
-Defines explorable locations, available exits, collectible items,
-and possible hazards.
+The Location class represents areas throughout the facility.
+
+Each location can contain:
+
+- Location name.
+- Description.
+- Available exits.
+- Collectible items.
+- Environmental hazards.
+- Exploration status.
 
 ### Hazard Class
 
-Defines dangerous events and applies their effects to the player.
+The Hazard class represents environmental threats.
 
-Using object-oriented programming makes the project easier to
-maintain, expand, debug, and test.
+Each hazard contains:
 
-## External Integration
+- Name.
+- Description.
+- Affected resource.
+- Severity.
 
-### Rich Python Library
+These classes interact throughout the application to provide
+organized and reusable gameplay functionality.
 
-Rich is an external Python library used to improve the appearance
-and readability of terminal-based applications.
+---
+
+## External Library Integration
+
+### Rich
+
+Dead Signal uses the Rich Python library to improve the
+appearance and readability of the terminal interface.
+
+Rich provides formatted terminal output through components
+such as tables, panels, text objects, and console formatting.
 
 Official documentation:
 
 https://rich.readthedocs.io/
 
-### Reason for Selecting Rich
+### Why Rich Was Selected
 
-I selected Rich because Dead Signal is a terminal-based game.
-Although the original game was functional, its interface relied
-on basic Python print statements.
+Rich was selected because the project is a terminal-based
+adventure and survival game.
 
-Rich allows me to improve the game's presentation without having
-to redesign the entire project or create a graphical user interface.
+Standard Python print statements can display gameplay
+information, but Rich allows important information to be
+presented in a more organized and visually understandable way.
 
-### Integration Features
+Rich improves the player experience without requiring the
+development of a separate graphical user interface.
 
-Rich is used throughout the game to provide:
+### Rich Integration Features
 
-- Formatted title screens
-- Interactive menu presentation
-- Colored player resource bars
-- Inventory tables
-- Mission objective tables
-- Color-coded warnings
-- Hazard notifications
-- Item collection notifications
-- Save and load confirmations
-- Mission success and failure panels
+The library is used to display:
 
-### Message Colors
+- Game title.
+- Main menu.
+- Location menus.
+- Player resource bars.
+- Inventory tables.
+- Mission objective tables.
+- Gameplay notifications.
+- Warning messages.
+- Winning and losing mission results.
 
-| Color | Purpose |
-| --- | --- |
-| Cyan | General information and navigation |
-| Green | Successful actions and completed objectives |
-| Yellow | Warnings and incomplete objectives |
-| Red | Hazards, errors, and mission failures |
+### Resource Bar Colors
 
-### Display Module
+| Resource | Display Color |
+|---|---|
+| Health | Green |
+| Security Alert | Red |
+| Time Remaining | Yellow |
+| System Integrity | Cyan |
 
-The display.py file was created to separate the game's visual
-presentation from its gameplay logic.
+### Display Functions
 
-The module contains the following functions:
+| Function | Purpose |
+|---|---|
+| display_title() | Displays the game title. |
+| display_menu() | Displays formatted menu options. |
+| create_resource_bar() | Creates resource progress bars. |
+| display_status() | Displays player information and resources. |
+| display_inventory() | Displays collected inventory items. |
+| display_objectives() | Displays mission objective progress. |
+| display_message() | Displays formatted gameplay messages. |
+| display_mission_result() | Displays the final mission result. |
 
-- display_title()
-- display_menu()
-- create_resource_bar()
-- display_status()
-- display_inventory()
-- display_objectives()
-- display_message()
-- display_mission_result()
+Rich is documented in requirements.txt and installed with
+the other project dependencies.
 
-Separating the display functions makes the code easier to maintain
-and allows multiple game files to reuse the same formatting functions.
+Twelve automated tests verify the Rich integration.
 
-### Impact on Gameplay
-
-The Rich integration improves the player's ability to understand
-their current resources, available actions, inventory, and mission
-progress.
-
-The integration is intended to preserve the existing gameplay
-mechanics while providing a more organized and readable interface.
+---
 
 ## Automated Testing
 
-Automated testing was introduced during a previous development
-milestone using Pytest.
+Dead Signal uses pytest to verify gameplay functionality,
+resource management, persistent data, regression fixes,
+and external library integration.
 
-The previous testing suite contains 56 automated tests covering:
+The automated testing suite contains 88 tests across six
+testing modules.
 
-| Testing Category | Number of Tests |
-| --- | --- |
-| Player Resources | 14 |
-| Inventory Management | 10 |
-| Game Logic | 18 |
-| Persistence | 12 |
-| Regression Testing | 2 |
-| Total | 56 |
-
-The automated testing files are maintained separately from the
-main game branch.
-
-Additional tests will be created to validate the Rich integration.
-
-When the testing files are available in the current branch, run:
+### Running All Tests
 
 ```powershell
 python -m pytest -v
 ```
 
-The complete testing suite must be rerun following the external
-integration to verify that previous functionality remains intact.
+For a shorter testing summary:
 
-## Debugging and Error Handling
+```powershell
+python -m pytest -q
+```
 
-Previous development identified two defects involving negative
-damage and negative healing values.
+### Running Individual Testing Modules
 
-These defects were corrected by validating the supplied values
-before modifying the player's health.
+```powershell
+python -m pytest tests/test_player.py -v
+python -m pytest tests/test_inventory.py -v
+python -m pytest tests/test_game_logic.py -v
+python -m pytest tests/test_persistence.py -v
+python -m pytest tests/test_regression.py -v
+python -m pytest tests/test_display.py -v
+```
 
-Additional error handling includes:
+### Automated Testing Breakdown
 
-- Invalid menu selections
-- Invalid player resource names
-- Negative damage values
-- Negative healing values
-- Duplicate inventory items
-- Missing save files
-- Invalid JSON save files
-- Save and load failures
+| Testing Module | Total Tests | Passed | Failed |
+|---|---:|---:|---:|
+| test_player.py | 18 | 18 | 0 |
+| test_inventory.py | 10 | 10 | 0 |
+| test_game_logic.py | 24 | 24 | 0 |
+| test_persistence.py | 20 | 20 | 0 |
+| test_regression.py | 4 | 4 | 0 |
+| test_display.py | 12 | 12 | 0 |
+| Total | 88 | 88 | 0 |
+
+### Testing Categories
+
+The automated testing suite includes:
+
+- Normal gameplay tests.
+- Resource boundary tests.
+- Invalid input tests.
+- Failure condition tests.
+- Inventory tests.
+- Mission progression tests.
+- Random event tests.
+- Persistent data tests.
+- Regression tests.
+- Rich integration tests.
+
+### Random Event Testing
+
+The random event tests use pytest's monkeypatch functionality
+to control random selections.
+
+This allows the tests to verify different random event
+outcomes consistently without depending on unpredictable
+gameplay results.
+
+### Persistence Testing
+
+Persistence tests use temporary files provided through
+pytest's tmp_path functionality.
+
+This prevents automated tests from overwriting the player's
+actual saved game.
+
+### Rich Integration Testing
+
+The Rich integration tests use a temporary console and
+captured terminal output.
+
+These tests verify formatted menus, resource bars, player
+status, inventory, objectives, messages, and mission results.
+
+### Final Automated Testing Results
+
+The final verified automated testing execution produced:
+
+```text
+88 passed in 0.29s
+```
+
+All 88 automated tests passed with zero outstanding failures.
+
+Execution time may vary depending on the computer used
+to run the tests.
+
+---
+
+## Manual Gameplay Validation
+
+Manual testing was completed to verify that the application
+functions correctly as a complete game.
+
+| Validation Area | Result |
+|---|---|
+| Development environment | Passed |
+| Game startup | Passed |
+| Invalid input handling | Passed |
+| Location navigation | Passed |
+| Item collection | Passed |
+| Medical Kit usage | Passed |
+| Random hazards | Passed |
+| Rich terminal interface | Passed |
+| Winning playthrough | Passed |
+| Losing playthrough | Passed |
+| Saving gameplay | Passed |
+| Loading gameplay | Passed |
+| Missing save file handling | Passed |
+| Malformed JSON handling | Passed |
+| Invalid save data handling | Passed |
+| Clean dependency installation | Passed |
+| Repository cleanliness | Passed |
+| Final automated testing | Passed |
+
+---
+
+## Final Code Review Improvements
+
+A final code review was conducted to identify opportunities
+to improve the application before submission.
+
+The following improvements were implemented:
+
+### Gameplay Balance
+
+A two-minute travel penalty was introduced when entering
+accessible locations.
+
+This allows unnecessary exploration to naturally result
+in permanent lockdown.
+
+### Save File Validation
+
+Additional validation was introduced to prevent invalid
+saved game information from being restored.
+
+### Resource Management
+
+Individual maximum values were introduced for player
+resources.
+
+Remaining time is now correctly limited to 60 minutes.
+
+Invalid numerical resource changes are also rejected.
+
+### Hazard Notifications
+
+Hazard notifications were updated to report the actual
+amount of health lost or security alert increased.
+
+### Terminal Presentation
+
+Duplicated startup output was removed.
+
+The initial player status now reflects the emergency
+lockdown penalties.
+
+### Automated Testing Expansion
+
+The automated testing suite was expanded from 56 tests
+to 88 tests.
+
+The additional tests verify gameplay balance, resource
+boundaries, save file validation, random events, regression
+fixes, and Rich integration.
+
+---
 
 ## Known Limitations
 
-- The game currently uses a terminal-based interface.
-- The number of explorable locations is limited.
-- The number of collectible items and hazards is limited.
-- Only one saved game slot is currently supported.
-- Save file validation could be expanded.
-- Random events currently use a basic probability system.
-- External integration testing is still in progress.
+Although Dead Signal is functional, the current version
+contains several limitations.
+
+- The game currently supports one save slot.
+- The game world contains five locations.
+- The inventory contains three primary item types.
+- The game contains two environmental hazard types.
+- Mission progression follows a fixed sequence.
+- Game world information is defined directly in Python.
+- The game uses a terminal interface rather than a GUI.
+- Some gameplay modules directly depend on display functions.
+- Health and security-based losing conditions are difficult
+  to reach during normal gameplay with the current hazards.
+- Save validation does not prevent deliberate save editing.
+
+These limitations provide opportunities for future
+development.
+
+---
 
 ## Future Development
 
-Future improvements may include:
+Possible future improvements include:
 
-- Additional explorable locations
-- Additional items and equipment
-- More environmental hazards
-- Enemy encounters
-- Multiple saved game slots
-- Additional mission objectives
-- Difficulty settings
-- Improved terminal animations
-- Additional automated tests
-- Expanded gameplay mechanics
+- Additional locations.
+- Additional inventory items.
+- Additional environmental hazards.
+- Multiple save slots.
+- Save timestamps.
+- External game world configuration files.
+- Additional mission objectives.
+- Multiple mission endings.
+- Difficulty settings.
+- Improved separation of gameplay and presentation.
+- Graphical user interface.
+- Additional automated testing.
+
+These features are not required for the current Core
+Developer Track implementation but could expand the project
+in the future.
+
+---
 
 ## Development History
 
-### Initial Development
+Dead Signal was developed throughout the semester using
+multiple programming concepts and development milestones.
 
-- Created the original game concept.
-- Implemented basic gameplay and player resources.
+The project progressed through the following stages:
 
-### Functional Development
+1. Initial Python adventure game development.
+2. Function-based gameplay organization.
+3. Modular Python project structure.
+4. Object-oriented programming.
+5. Persistent save and load functionality.
+6. Automated testing with pytest.
+7. External library integration using Rich.
+8. Final code review.
+9. Gameplay and persistence improvements.
+10. Expanded automated testing.
+11. Final manual gameplay validation.
+12. Final project documentation.
 
-- Organized gameplay into reusable functions.
-- Implemented exploration, inventory, and random events.
+Git and GitHub were used throughout development to maintain
+version history and document meaningful project changes.
 
-### Object-Oriented Development
+---
 
-- Introduced the Player, Item, Location, and Hazard classes.
-- Improved code organization and maintainability.
+## Version Control and Repository Management
 
-### Automated Testing and Persistence
+The project uses Git for version control.
 
-- Introduced Pytest.
-- Developed 56 automated tests.
-- Corrected player resource defects.
-- Implemented JSON-based saving and loading.
+The .gitignore file prevents unnecessary local files from
+being uploaded to GitHub.
 
-### External Integration
+Excluded files and directories include:
 
-- Introduced the Rich Python library.
-- Created a separate display module.
-- Improved menus and player status displays.
-- Added colored progress bars.
-- Added formatted inventory and mission objective tables.
-- Improved hazard and gameplay notifications.
-- Updated external dependency documentation.
-- Continued integration testing and validation.
+- Python cache files.
+- Python virtual environments.
+- Pytest cache files.
+- Temporary files.
+- Local editor settings.
+- Saved game data.
+- Environment variable files.
+- Testing coverage reports.
+
+Required Python modules, automated tests, dependency
+documentation, and project documentation are maintained
+within the repository.
+
+---
 
 ## Developer
 
-Koby Arnold
+**Koby Arnold**
 
 University of Advancing Technology
 
 MS539 - Core Developer Track
 
-## Project Status
+---
 
-Active Development - External Library Integration
+## Final Project Status
+
+Dead Signal is a completed Core Developer Track project
+that demonstrates:
+
+- Python programming.
+- Modular programming.
+- Functions.
+- Object-oriented programming.
+- Persistent data.
+- Exception handling.
+- Automated testing.
+- Regression testing.
+- External library integration.
+- Version control.
+- Code review and documentation.
+
+The final project contains 88 passing automated tests and
+has completed manual gameplay validation.
+
+Dead Signal provides a functional foundation for future
+cybersecurity-themed game development.
