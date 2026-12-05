@@ -2,365 +2,452 @@
 
 ## Project Overview
 
-Dead Signal is a Python-based, text-driven survival adventure game that
-takes place inside an underground research facility. The player must
-explore the facility, collect equipment, restore the network, and escape
-before the facility enters permanent lockdown.
+Dead Signal is a Python-based, text-driven cybersecurity survival
+game developed for the MS539 Core Developer Track.
 
-This project is being developed for the MS539 Core Developer Track.
-Each development checkpoint introduces new programming concepts and
-improvements to the game.
+The game takes place in the year 2042 inside an underground research
+facility. A network failure has caused an emergency lockdown, trapping
+the player inside the facility. The player must explore different
+locations, collect equipment, avoid hazards, restore the security
+terminal, repair the network, and escape before time runs out.
+
+The project uses object-oriented programming to organize gameplay
+mechanics and the Rich Python library to improve the terminal interface.
 
 ## Current Features
 
-- Interactive command-line gameplay.
-- Object-oriented programming using Python classes.
-- Player health, security, time, and system integrity management.
-- Inventory management and usable medical kits.
-- Multiple locations and environmental hazards.
-- Security terminal and network restoration objectives.
-- Winning and losing conditions.
-- Input validation and resource boundaries.
-- JSON-based game saving and loading.
-- Automated testing using pytest.
-- Regression testing for identified defects.
+- Interactive terminal-based gameplay
+- Object-oriented programming
+- Player health and resource management
+- Inventory and item collection
+- Multiple explorable locations
+- Random events and environmental hazards
+- Security terminal restoration
+- Network restoration
+- Mission objectives
+- Win and loss conditions
+- Input validation and exception handling
+- JSON-based saving and loading
+- Color-coded terminal messages
+- Formatted menus and inventory tables
+- Visual resource progress bars
+- Formatted mission completion screens
 
 ## Project Structure
 
 ```text
 Dead-Signal/
+│
 ├── main.py
 ├── player.py
-├── item.py
 ├── world.py
+├── item.py
 ├── location.py
 ├── hazard.py
 ├── events.py
 ├── persistence.py
-├── tests/
-│   ├── test_player.py
-│   ├── test_inventory.py
-│   ├── test_game_logic.py
-│   ├── test_persistence.py
-│   └── test_regression.py
-├── .gitignore
-└── README.md
+├── display.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
 ## File Descriptions
 
 | File | Description |
-|---|---|
-| main.py | Starts the game and manages the gameplay loop. |
+| --- | --- |
+| main.py | Controls the main menu, gameplay loop, and mission results. |
 | player.py | Manages player resources, inventory, and mission progress. |
-| item.py | Defines collectible and usable items. |
-| world.py | Creates the game world and manages gameplay interactions. |
+| world.py | Controls locations, exploration, and game interactions. |
+| item.py | Defines collectible items and their properties. |
 | location.py | Defines locations, exits, items, and hazards. |
-| hazard.py | Defines environmental hazards and their effects. |
-| events.py | Manages randomized environmental events. |
+| hazard.py | Defines hazards and their effects on the player. |
+| events.py | Controls randomly occurring events. |
 | persistence.py | Handles saving and loading game progress. |
-| tests/ | Contains automated tests. |
-| README.md | Contains project documentation. |
-| .gitignore | Excludes unnecessary generated files from Git. |
+| display.py | Manages the terminal interface using Rich. |
+| requirements.txt | Lists the project's external dependencies. |
+| .gitignore | Prevents unnecessary local files from being uploaded. |
 
 ## Requirements
 
-- Python 3.10 or newer.
-- pytest.
-- A terminal or command prompt.
+- Python 3.10 or newer
+- Python Package Installer (pip)
+- Rich
+- Pytest for automated testing
+- Git for version control
 
-Install pytest using the following command:
+## Installation
 
-```bash
-python -m pip install pytest
+Clone the GitHub repository or download the project files.
+
+Open the project directory in Visual Studio Code.
+
+Create a Python virtual environment:
+
+```powershell
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the required dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+If Rich needs to be installed separately, use:
+
+```powershell
+python -m pip install rich
 ```
 
 ## Running the Game
 
-Run the following command from the project directory:
+Open the terminal inside the project directory and run:
 
-```bash
+```powershell
 python main.py
 ```
 
-The player can start a new game, load an existing save, or exit
-the application.
+The player will be presented with three options:
 
-## Object-Oriented Design
+1. New Game
+2. Load Game
+3. Exit Game
 
-Dead Signal uses object-oriented programming to separate different
-game responsibilities into individual classes.
+## How to Play
 
-- Player: Manages player resources, inventory, and mission progress.
-- Item: Represents collectible and usable equipment.
-- Location: Represents rooms, exits, items, and hazards.
-- Hazard: Represents environmental dangers and their effects.
+The player must explore the research facility while managing health,
+security alert levels, remaining time, and system integrity.
 
-This design makes the project easier to maintain, test, and expand
-during future development.
+To successfully complete the mission, the player must:
 
-## Testing
+1. Explore the storage room.
+2. Collect the Level 2 Keycard.
+3. Collect the Repair Tools.
+4. Restore the security terminal.
+5. Enter the server room.
+6. Restore the facility network.
+7. Escape through the emergency exit.
 
-Dead Signal uses pytest to perform automated testing. All automated
-tests are stored inside a dedicated tests directory.
+The player can also collect a Medical Kit to restore lost health.
 
-The purpose of automated testing is to verify that important game
-mechanics work correctly and identify defects before additional
-features are introduced.
+## Player Resources
 
-The test suite includes normal, boundary, and invalid input test cases.
+| Resource | Starting Value | Description |
+| --- | --- | --- |
+| Health | 100 | Determines the player's survival. |
+| Security Alert | 10 | Represents the facility's security alert level. |
+| Time Remaining | 60 minutes | Determines how long the player has to escape. |
+| System Integrity | 75.5% | Represents the condition of the facility network. |
 
-### Test Coverage
+Five minutes are removed and the security alert increases by five
+when a new game begins.
 
-| Testing File | Number of Tests |
-|---|---:|
-| test_player.py | 14 |
-| test_inventory.py | 10 |
-| test_game_logic.py | 18 |
-| test_persistence.py | 12 |
-| test_regression.py | 2 |
+The player's resources are displayed using colored progress bars
+through the Rich library.
+
+## Game Locations
+
+- Main Hallway
+- Storage Room
+- Security Terminal
+- Server Room
+- Emergency Exit
+
+Each location provides different interactions that help the player
+progress through the mission.
+
+## Inventory System
+
+The player can collect and store items throughout the game.
+
+| Item | Purpose |
+| --- | --- |
+| Level 2 Keycard | Provides access to the security terminal. |
+| Medical Kit | Restores up to 25 health. |
+| Repair Tools | Allows the player to restore the facility network. |
+
+The inventory system prevents duplicate items from being collected.
+Medical Kits are removed from the inventory after being successfully
+used.
+
+## Random Events and Hazards
+
+Searching storage room lockers can trigger random events.
+
+The current hazards include:
+
+- Electrical Sparks: Reduces player health by 10.
+- Security Alarm: Increases the security alert level by 10.
+
+Random events make exploration less predictable and require the
+player to manage their resources carefully.
+
+## Win and Loss Conditions
+
+### Winning
+
+The player wins by restoring the security terminal, repairing the
+facility network, and escaping through the emergency exit.
+
+### Losing
+
+The player loses if any of the following conditions occur:
+
+- Health reaches zero.
+- Time remaining reaches zero.
+- Security alert reaches 100.
+
+## Saving and Loading
+
+Dead Signal uses JSON to save and load game progress.
+
+When the player voluntarily ends exploration, they are given the
+option to save their progress.
+
+The following information is saved:
+
+- Player name
+- Health
+- Security alert
+- Time remaining
+- System integrity
+- Current location
+- Inventory
+- Mission objectives
+- Visited locations
+- Remaining locker items
+
+Saved information is stored in:
+
+```text
+savegame.json
+```
+
+To continue a saved game, launch the game and select Load Game
+from the main menu.
+
+The game includes exception handling for missing or invalid save files.
+
+## Object-Oriented Programming
+
+Dead Signal uses four primary classes to organize the game's logic.
+
+### Player Class
+
+Manages player resources, inventory, movement, and mission progress.
+
+### Item Class
+
+Defines collectible items, descriptions, categories, and values.
+
+### Location Class
+
+Defines explorable locations, available exits, collectible items,
+and possible hazards.
+
+### Hazard Class
+
+Defines dangerous events and applies their effects to the player.
+
+Using object-oriented programming makes the project easier to
+maintain, expand, debug, and test.
+
+## External Integration
+
+### Rich Python Library
+
+Rich is an external Python library used to improve the appearance
+and readability of terminal-based applications.
+
+Official documentation:
+
+https://rich.readthedocs.io/
+
+### Reason for Selecting Rich
+
+I selected Rich because Dead Signal is a terminal-based game.
+Although the original game was functional, its interface relied
+on basic Python print statements.
+
+Rich allows me to improve the game's presentation without having
+to redesign the entire project or create a graphical user interface.
+
+### Integration Features
+
+Rich is used throughout the game to provide:
+
+- Formatted title screens
+- Interactive menu presentation
+- Colored player resource bars
+- Inventory tables
+- Mission objective tables
+- Color-coded warnings
+- Hazard notifications
+- Item collection notifications
+- Save and load confirmations
+- Mission success and failure panels
+
+### Message Colors
+
+| Color | Purpose |
+| --- | --- |
+| Cyan | General information and navigation |
+| Green | Successful actions and completed objectives |
+| Yellow | Warnings and incomplete objectives |
+| Red | Hazards, errors, and mission failures |
+
+### Display Module
+
+The display.py file was created to separate the game's visual
+presentation from its gameplay logic.
+
+The module contains the following functions:
+
+- display_title()
+- display_menu()
+- create_resource_bar()
+- display_status()
+- display_inventory()
+- display_objectives()
+- display_message()
+- display_mission_result()
+
+Separating the display functions makes the code easier to maintain
+and allows multiple game files to reuse the same formatting functions.
+
+### Impact on Gameplay
+
+The Rich integration improves the player's ability to understand
+their current resources, available actions, inventory, and mission
+progress.
+
+The integration is intended to preserve the existing gameplay
+mechanics while providing a more organized and readable interface.
+
+## Automated Testing
+
+Automated testing was introduced during a previous development
+milestone using Pytest.
+
+The previous testing suite contains 56 automated tests covering:
+
+| Testing Category | Number of Tests |
+| --- | --- |
+| Player Resources | 14 |
+| Inventory Management | 10 |
+| Game Logic | 18 |
+| Persistence | 12 |
+| Regression Testing | 2 |
 | Total | 56 |
 
-### Player Testing
+The automated testing files are maintained separately from the
+main game branch.
 
-Player tests verify the following:
+Additional tests will be created to validate the Rich integration.
 
-- Starting player resources.
-- Taking damage.
-- Restoring health.
-- Maximum and minimum health.
-- Changing locations.
-- Security alert management.
-- Time management.
-- System integrity management.
-- Invalid resource names.
+When the testing files are available in the current branch, run:
 
-### Inventory Testing
-
-Inventory tests verify the following:
-
-- Adding items to the inventory.
-- Adding multiple items.
-- Checking whether an item exists.
-- Preventing duplicate items.
-- Using medical kits.
-- Removing consumed medical kits.
-- Preventing health from exceeding 100.
-- Attempting to use unavailable items.
-
-### Game Logic Testing
-
-Game logic tests verify the following:
-
-- World creation.
-- Valid movement.
-- Invalid menu selections.
-- Searching storage lockers.
-- Unlocking restricted locations.
-- Restoring the security terminal.
-- Restoring the network.
-- Environmental hazards.
-- Winning conditions.
-- Losing conditions.
-
-### Persistence Testing
-
-Persistence tests verify the following:
-
-- Creating a save file.
-- Saving player information.
-- Restoring player resources.
-- Restoring inventory items.
-- Restoring player locations.
-- Restoring mission progress.
-- Restoring world progress.
-- Saving an empty inventory.
-- Saving boundary resource values.
-- Overwriting an existing save.
-- Handling missing save files.
-- Handling invalid JSON files.
-
-Temporary files are used during persistence testing to prevent
-automated tests from modifying normal game saves.
-
-### Regression Testing
-
-Regression testing is used to verify that previously identified
-defects do not return after corrections are implemented.
-
-The regression tests verify that:
-
-- Negative damage values are rejected.
-- Negative healing values are rejected.
-- Invalid values do not change the player's health.
-
-## Running Automated Tests
-
-### Run All Tests
-
-```bash
+```powershell
 python -m pytest -v
 ```
 
-### Run Player Tests
+The complete testing suite must be rerun following the external
+integration to verify that previous functionality remains intact.
 
-```bash
-python -m pytest tests/test_player.py -v
-```
+## Debugging and Error Handling
 
-### Run Inventory Tests
+Previous development identified two defects involving negative
+damage and negative healing values.
 
-```bash
-python -m pytest tests/test_inventory.py -v
-```
+These defects were corrected by validating the supplied values
+before modifying the player's health.
 
-### Run Game Logic Tests
+Additional error handling includes:
 
-```bash
-python -m pytest tests/test_game_logic.py -v
-```
-
-### Run Persistence Tests
-
-```bash
-python -m pytest tests/test_persistence.py -v
-```
-
-### Run Regression Tests
-
-```bash
-python -m pytest tests/test_regression.py -v
-```
-
-### Expected Testing Results
-
-The completed test suite is designed to contain 56 automated tests.
-
-All tests are expected to pass after the identified defects have
-been corrected and all required project files have been implemented.
-
-## Debugging and Defect Correction
-
-Two defects were identified during the review of player resource
-management.
-
-### Defect 1: Negative Damage
-
-**Expected Behavior:**
-
-Negative damage should be rejected without changing player health.
-
-**Actual Behavior:**
-
-Negative damage incorrectly increased the player's health.
-
-**Investigation:**
-
-The take_damage method was reviewed to determine how negative
-values affected the player's health.
-
-**Root Cause:**
-
-The method did not validate negative damage values before
-modifying the player's health.
-
-**Correction:**
-
-Input validation was added to raise a ValueError when a negative
-damage value is provided.
-
-**Verification:**
-
-A regression test checks that negative damage is rejected and
-the player's health remains unchanged.
-
-### Defect 2: Negative Healing
-
-**Expected Behavior:**
-
-Negative healing should be rejected without changing player health.
-
-**Actual Behavior:**
-
-Negative healing incorrectly decreased the player's health.
-
-**Investigation:**
-
-The restore_health method was reviewed to determine how negative
-values affected the player's health.
-
-**Root Cause:**
-
-The method did not validate negative healing values before
-modifying the player's health.
-
-**Correction:**
-
-Input validation was added to raise a ValueError when a negative
-healing value is provided.
-
-**Verification:**
-
-A regression test checks that negative healing is rejected and
-the player's health remains unchanged.
-
-Both regression tests are retained to help prevent these defects
-from returning during future development.
-
-## Code Quality Improvements
-
-The following improvements were introduced during this checkpoint:
-
-- Added input validation to damage and healing methods.
-- Improved comments and documentation.
-- Used descriptive test function names.
-- Organized tests into normal, boundary, and invalid categories.
-- Used temporary files for persistence testing.
-- Maintained separate files for different game responsibilities.
-- Used Python type hints and docstrings.
-- Added regression tests for identified defects.
+- Invalid menu selections
+- Invalid player resource names
+- Negative damage values
+- Negative healing values
+- Duplicate inventory items
+- Missing save files
+- Invalid JSON save files
+- Save and load failures
 
 ## Known Limitations
 
-- The game currently uses a command-line interface.
-- The game contains a limited number of locations.
-- The number of items and environmental hazards is limited.
-- Only one default save file is supported.
-- Save files do not have complete data validation.
-- Automated tests do not cover every possible gameplay interaction.
-- The complete interactive gameplay loop is not automatically tested.
-- Some losing conditions are tested by directly modifying player resources.
-- Randomized environmental events are not exhaustively tested.
-- This checkpoint uses the previous object-oriented submission rather
-  than the original function-based assignment.
+- The game currently uses a terminal-based interface.
+- The number of explorable locations is limited.
+- The number of collectible items and hazards is limited.
+- Only one saved game slot is currently supported.
+- Save file validation could be expanded.
+- Random events currently use a basic probability system.
+- External integration testing is still in progress.
 
-## Planned Development
+## Future Development
 
-- Expand the game world with additional locations.
-- Introduce additional items and environmental hazards.
-- Improve inventory management.
-- Introduce additional gameplay mechanics.
-- Support multiple save files.
-- Improve save file validation.
-- Improve error handling.
-- Expand automated test coverage.
-- Introduce additional regression tests when defects are discovered.
-- Continue improving code quality and documentation.
+Future improvements may include:
+
+- Additional explorable locations
+- Additional items and equipment
+- More environmental hazards
+- Enemy encounters
+- Multiple saved game slots
+- Additional mission objectives
+- Difficulty settings
+- Improved terminal animations
+- Additional automated tests
+- Expanded gameplay mechanics
 
 ## Development History
 
-| Checkpoint | Development Focus |
-|---|---|
-| Checkpoint 1 | Initial project development. |
-| Checkpoint 2 | Core gameplay mechanics. |
-| Checkpoint 3 | Function-based programming and modular design. |
-| Checkpoint 4 | Object-oriented programming. |
-| Checkpoint 5 | Automated testing, persistence, debugging, and regression testing. |
+### Initial Development
+
+- Created the original game concept.
+- Implemented basic gameplay and player resources.
+
+### Functional Development
+
+- Organized gameplay into reusable functions.
+- Implemented exploration, inventory, and random events.
+
+### Object-Oriented Development
+
+- Introduced the Player, Item, Location, and Hazard classes.
+- Improved code organization and maintainability.
+
+### Automated Testing and Persistence
+
+- Introduced Pytest.
+- Developed 56 automated tests.
+- Corrected player resource defects.
+- Implemented JSON-based saving and loading.
+
+### External Integration
+
+- Introduced the Rich Python library.
+- Created a separate display module.
+- Improved menus and player status displays.
+- Added colored progress bars.
+- Added formatted inventory and mission objective tables.
+- Improved hazard and gameplay notifications.
+- Updated external dependency documentation.
+- Continued integration testing and validation.
 
 ## Developer
 
-**Koby Arnold**
+Koby Arnold
 
 University of Advancing Technology
 
 MS539 - Core Developer Track
+
+## Project Status
+
+Active Development - External Library Integration
