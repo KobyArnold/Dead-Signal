@@ -1,32 +1,47 @@
-
-# Dead Signal - MS539 Core Developer Track
-# This file manages random events during exploration.
+# Dead Signal - Random Events
+# This file manages random events that can happen
+# while the player explores the facility.
 
 import random
 
 from player import Player
 from location import Location
+from display import display_message
 
 
-def random_event(player: Player, location: Location) -> None:
-    """Randomly select a hazard or allow the player to remain safe."""
+def random_event(
+    player: Player,
+    location: Location
+) -> None:
+    """Determine whether a random hazard occurs."""
 
-    # Check if the current location contains any hazards.
+    # If the location has no hazards, nothing happens.
     if not location.hazards:
 
-        print("The area is quiet. No additional danger detected.")
+        display_message(
+            "The area remains quiet.",
+            "info"
+        )
 
         return
 
     # Give the player a 50 percent chance of avoiding a hazard.
     if random.choice([True, False]):
 
-        print("The area is quiet. No additional danger detected.")
+        display_message(
+            "No hazards were detected.",
+            "success"
+        )
 
-    else:
+        return
 
-        # Randomly select one of the Hazard objects.
-        selected_hazard = random.choice(location.hazards)
+    # Randomly select one of the location's hazards.
+    selected_hazard = random.choice(location.hazards)
 
-        # Apply the selected hazard to the player.
-        selected_hazard.apply_effect(player)
+    display_message(
+        "WARNING: Unexpected event detected!",
+        "warning"
+    )
+
+    # Apply the selected hazard to the player.
+    selected_hazard.apply_effect(player)

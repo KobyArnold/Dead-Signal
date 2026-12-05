@@ -1,9 +1,11 @@
-# Dead Signal - MS539 Core Developer Track
-# This file handles saving and loading game progress.
+# Dead Signal - JSON Save and Load System
+# This file manages saving and loading the player's
+# resources, inventory, objectives, and world progress.
 
 import json
 
 from pathlib import Path
+from math import isfinite
 from player import Player
 from item import Item
 from location import Location
@@ -15,10 +17,11 @@ def save_game(
     world: dict[str, Location],
     filename: str | Path = "savegame.json"
 ) -> None:
-    """Save the player's information and world progress to a JSON file."""
+    """Save player information and world progress."""
 
-    # Store the player's current information.
-    save_data = {
+    # Store the player's resources, objectives, and inventory.
+    # The information is organized into a JSON-compatible dictionary.
+    data = {
         "player": {
             "name": player.name,
             "health": player.health,
@@ -29,6 +32,8 @@ def save_game(
             "terminal_restored": player.terminal_restored,
             "network_restored": player.network_restored,
             "escaped": player.escaped,
+
+            # Convert each Item object into a dictionary.
             "inventory": [
                 {
                     "name": item.name,
@@ -39,73 +44,232 @@ def save_game(
                 for item in player.inventory
             ]
         },
+
         "world": {}
     }
 
-    # Store which locations have been visited and which
-    # lockers still contain equipment.
+    # Remember which locations have been visited
+    # and which lockers still contain equipment.
     for name, location in world.items():
-        save_data["world"][name] = {
+
+        data["world"][name] = {
             "visited": location.visited,
-            "remaining_lockers": list(location.items.keys())
+            "remaining_lockers": list(location.items)
         }
 
-    # Write the game information to a JSON file.
-    with open(filename, "w", encoding="utf-8") as save_file:
-        json.dump(save_data, save_file, indent=4)
+    # Write the saved information to a JSON file.
+    with open(filename, "w", encoding="utf-8") as file:
+
+        json.dump(
+            data,
+            file,
+            indent=4,
+            allow_nan=False
+        )
+
+
+def require(condition: bool, message: str) -> None:
+    """Reject invalid save data with a readable error message."""
+
+    # This function prevents repeating the same
+    # error-handling code throughout the loading process.
+    if not condition:
+
+        raise ValueError(f"Invalid save data: {message}")
 
 
 def load_game(
     filename: str | Path = "savegame.json"
 ) -> tuple[Player, dict[str, Location]]:
-    """Load saved information and recreate the player and world."""
+    """Validate saved information and recreate the player and world."""
 
-    # Read the saved JSON information.
-    with open(filename, "r", encoding="utf-8") as save_file:
-        save_data = json.load(save_file)
+    # Open and read the existing JSON save file.
+    with open(filename, "r", encoding="utf-8") as file:
 
-    player_data = save_data["player"]
+        data = json.load(file)
 
-    # Create a player using the saved name.
-    player = Player(player_data["name"])
+    # Make sure the save file contains a dictionary.
+    require(
+        isinstance(data, dict),
+        "expected a JSON object"
+    )
 
-    # Restore the player's saved resources.
-    player.health = player_data["health"]
-    player.security = player_data["security"]
-    player.time = player_data["time"]
-    player.integrity = player_data["integrity"]
+    saved = data.get("player")
+    saved_world = data.get("world")
 
-    # Restore location and mission progress.
-    player.current_location = player_data["current_location"]
-    player.terminal_restored = player_data["terminal_restored"]
-    player.network_restored = player_data["network_restored"]
-    player.escaped = player_data["escaped"]
+    # Make sure both required sections exist.
+    require(
+        isinstance(saved, dict),
+        "missing player information"
+    )
 
-    # Recreate the Item objects from the saved inventory.
-    for item_data in player_data["inventory"]:
-        item = Item(
-            item_data["name"],
-            item_data["description"],
-            item_data["category"],
-            item_data["value"]
-        )
+    require(
+        isinstance(saved_world, dict),
+        "missing world information"
+    )
 
-        player.add_item(item)
+    # Validate the player's name.
+    name = saved.get("name")
 
-    # Recreate the original game world.
+    require(
+        isinstance(name, str) and bool(name.strip()),
+        "invalid player name"
+    )
+
+    # Recreate the player and the original game world.
+    player = Player(name)
     world = create_world()
 
-    # Restore the saved world progress.
-    for name, location_data in save_data["world"].items():
-        location = world[name]
+    # Validate each resource before restoring its value.
+    for field, maximum in Player.RESOURCE_LIMITS.items():
 
-        location.visited = location_data["visited"]
-        remaining_lockers = location_data["remaining_lockers"]
+        value = saved.get(field)
 
-        # Remove equipment that was already collected.
-        # This prevents collected items from respawning.
-        for locker in list(location.items.keys()):
-            if locker not in remaining_lockers:
+        # Resources must contain valid numbers and remain
+        # within their minimum and maximum boundaries.
+        require(
+            type(value) in (int, float)
+            and 0 <= value <= maximum
+            and isfinite(value),
+            f"invalid {field}"
+        )
+
+        setattr(player, field, value)
+
+    # Make sure the player's saved location actually exists.
+    location_name = saved.get("current_location")
+
+    require(
+        isinstance(location_name, str)
+        and location_name in world,
+        "unknown player location"
+    )
+
+    player.move_to(location_name)
+
+    # Restore the player's mission objectives.
+    for field in (
+        "terminal_restored",
+        "network_restored",
+        "escaped"
+    ):
+
+        value = saved.get(field)
+
+        # Mission objectives must contain Boolean values.
+        require(
+            type(value) is bool,
+            f"invalid {field}"
+        )
+
+        setattr(player, field, value)
+
+    # Prevent mission objectives from being completed
+    # in an impossible order.
+    require(
+        not player.network_restored
+        or player.terminal_restored,
+        "network restored before terminal"
+    )
+
+    require(
+        not player.escaped
+        or player.network_restored,
+        "escape before network restoration"
+    )
+
+    # Retrieve and validate the saved inventory.
+    inventory = saved.get("inventory")
+
+    require(
+        isinstance(inventory, list),
+        "invalid inventory"
+    )
+
+    # Recreate actual Item objects instead of dictionaries.
+    for item in inventory:
+
+        require(
+            isinstance(item, dict),
+            "invalid inventory item"
+        )
+
+        # Make sure the item contains valid text information.
+        for field in ("name", "description", "category"):
+
+            require(
+                isinstance(item.get(field), str)
+                and bool(item[field].strip()),
+                f"invalid item {field}"
+            )
+
+        # Prevent invalid or negative item values.
+        require(
+            type(item.get("value")) is int
+            and item["value"] >= 0,
+            "invalid item value"
+        )
+
+        restored_item = Item(
+            item["name"],
+            item["description"],
+            item["category"],
+            item["value"]
+        )
+
+        # Reject duplicate inventory items.
+        require(
+            player.add_item(restored_item),
+            "duplicate inventory item"
+        )
+
+    # Make sure every saved location exists in the game world.
+    require(
+        set(saved_world) == set(world),
+        "missing or unknown locations"
+    )
+
+    # Restore each location's saved progress.
+    for name, location in world.items():
+
+        saved_location = saved_world[name]
+
+        require(
+            isinstance(saved_location, dict),
+            "invalid location information"
+        )
+
+        visited = saved_location.get("visited")
+        lockers = saved_location.get("remaining_lockers")
+
+        # Validate the location's visited status.
+        require(
+            type(visited) is bool,
+            "invalid visited status"
+        )
+
+        # Make sure the locker information is a list of strings.
+        require(
+            isinstance(lockers, list)
+            and all(isinstance(x, str) for x in lockers),
+            "invalid locker list"
+        )
+
+        # Prevent unknown or duplicate locker identifiers.
+        require(
+            len(lockers) == len(set(lockers))
+            and set(lockers) <= set(location.items),
+            "unknown or duplicate lockers"
+        )
+
+        location.visited = visited
+
+        # Remove items that the player previously collected.
+        for locker in list(location.items):
+
+            if locker not in lockers:
+
                 location.remove_item(locker)
 
+    # Return the reconstructed player and game world.
     return player, world

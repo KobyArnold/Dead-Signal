@@ -1,10 +1,11 @@
+# Dead Signal - Item Class
+# This file manages the items that the player can
+# collect and use throughout the game.
 
-# Dead Signal - MS539 Core Developer Track
-# This file creates the objects that the player can collect.
+from display import display_message
 
 
 class Item:
-    """Represent an item that can be collected by the player."""
 
     def __init__(
         self,
@@ -13,9 +14,8 @@ class Item:
         category: str,
         value: int
     ) -> None:
-        """Create an item with its starting attributes."""
+        """Initialize an item and its properties."""
 
-        # Store the item's information.
         self.name = name
         self.description = description
         self.category = category
@@ -24,4 +24,4 @@ class Item:
     def show_details(self) -> None:
         """Display information about the item."""
 
-        print(f"{self.name}: {self.description}")
+        display_message(f"{self.name}: {self.description}")

@@ -1,24 +1,34 @@
-# Dead Signal - MS539 Core Developer Track
+# Dead Signal - Player Class
 # This file manages the player's resources, inventory,
 # location, and mission progress.
 
 from item import Item
+from display import display_status
+from math import isfinite
 
 
 class Player:
-    """Represent the player and manage their resources and inventory."""
+    """Store the specialist's resources and mission progress."""
+
+    RESOURCE_LIMITS = {
+        "health": 100,
+        "security": 100,
+        "time": 60,
+        "integrity": 100
+    }
 
     def __init__(self, name: str) -> None:
-        """Create the player with their starting information."""
+        """Initialize the player and their starting resources."""
 
         self.name = name or "Unknown Specialist"
+
         self.health = 100
         self.security = 10
-        self.time = 60
+        self.time = self.RESOURCE_LIMITS["time"]
         self.integrity = 75.5
+
         self.current_location = "Main Hallway"
 
-        # Store Item objects inside the player's inventory.
         self.inventory: list[Item] = []
 
         self.terminal_restored = False
@@ -26,43 +36,48 @@ class Player:
         self.escaped = False
 
     def change_resource(self, resource: str, amount: float) -> float:
-        """Update a resource and keep it between zero and 100."""
+        """Increase or decrease a player's resource."""
 
-        # Verify that the resource is valid.
-        if resource not in ("health", "security", "time", "integrity"):
+        # Make sure the resource exists before changing it.
+        if resource not in self.RESOURCE_LIMITS:
             raise ValueError("Invalid player resource.")
+
+        # Prevent invalid numerical values.
+        if not isfinite(amount):
+            raise ValueError("Resource change must be finite.")
 
         current_value = getattr(self, resource)
 
-        # Prevent resources from exceeding their allowed limits.
-        new_value = max(0, min(100, current_value + amount))
+        # Time has a different maximum from the other resources.
+        maximum = self.RESOURCE_LIMITS[resource]
+
+        # Prevent resources from going outside their boundaries.
+        new_value = max(0, min(maximum, current_value + amount))
 
         setattr(self, resource, new_value)
 
         return new_value
 
     def take_damage(self, damage: int) -> None:
-        """Decrease the player's health using a valid damage amount."""
+        """Reduce the player's health."""
 
-        # BUG FIX: Negative damage previously restored health.
-        # Reject negative damage before changing player health.
+        # Prevent negative damage from restoring health.
         if damage < 0:
             raise ValueError("Damage cannot be negative.")
 
         self.change_resource("health", -damage)
 
     def restore_health(self, amount: int) -> None:
-        """Restore health without exceeding 100."""
+        """Restore the player's health."""
 
-        # BUG FIX: Negative healing previously reduced health.
-        # Reject negative healing before changing player health.
+        # Prevent negative healing from damaging the player.
         if amount < 0:
             raise ValueError("Healing cannot be negative.")
 
         self.change_resource("health", amount)
 
     def has_item(self, item_name: str) -> bool:
-        """Check whether an item is in the inventory."""
+        """Check whether an item exists in the inventory."""
 
         for item in self.inventory:
 
@@ -72,9 +87,9 @@ class Player:
         return False
 
     def add_item(self, item: Item) -> bool:
-        """Add an item unless it is already owned."""
+        """Add an item to the player's inventory."""
 
-        # Prevent the player from collecting duplicate items.
+        # Prevent duplicate items from being collected.
         if self.has_item(item.name):
             return False
 
@@ -83,9 +98,9 @@ class Player:
         return True
 
     def use_medkit(self) -> bool:
-        """Restore health using a medical kit and consume it."""
+        """Use a medical kit to restore health."""
 
-        # Do not waste a medical kit if health is already full.
+        # Do not waste a medical kit at full health.
         if self.health >= 100:
             return False
 
@@ -95,7 +110,6 @@ class Player:
 
                 self.restore_health(item.value)
 
-                # Remove the medical kit after it has been used.
                 self.inventory.remove(item)
 
                 return True
@@ -108,28 +122,14 @@ class Player:
         self.current_location = location_name
 
     def show_status(self) -> None:
-        """Display resources, inventory, and mission progress."""
+        """Display the player's status using the Rich library."""
 
-        print("\n========== PLAYER STATUS ==========")
-
-        print(f"Specialist: {self.name}")
-        print(f"Location: {self.current_location}")
-        print(f"Health: {self.health}/100")
-        print(f"Security Alert: {self.security}/100")
-        print(f"Time Remaining: {self.time} minutes")
-        print(f"System Integrity: {self.integrity:.1f}%")
-
-        # Display the names of all items in the inventory.
-        item_names = [item.name for item in self.inventory]
-
-        print("Inventory:", ", ".join(item_names) or "Empty")
-        print("Terminal Restored:", self.terminal_restored)
-        print("Network Restored:", self.network_restored)
+        # The display module handles all visual formatting.
+        display_status(self)
 
     def mission_result(self) -> str:
-        """Determine whether the player won, lost, or is still playing."""
+        """Determine whether the player has won or lost."""
 
-        # Check each condition that causes the player to lose.
         if self.time <= 0:
             return "LOSE: Permanent lockdown activated."
 
@@ -139,7 +139,6 @@ class Player:
         if self.security >= 100:
             return "LOSE: Automated security captured you."
 
-        # Check whether the player successfully escaped.
         if self.escaped:
             return "WIN: You restored the network and escaped!"
 

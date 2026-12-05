@@ -1,0 +1,50 @@
+# Dead Signal - Git Ignore
+# Prevents unnecessary local files from being uploaded to GitHub.
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Pytest cache files
+.pytest_cache/
+
+# Testing and coverage reports
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Python build files
+build/
+dist/
+*.egg-info/
+
+# Saved game data
+savegame.json
+
+# Environment variables and sensitive information
+.env
+.env.*
+!.env.example
+
+# Visual Studio Code local settings
+.vscode/
+
+# Temporary files and logs
+*.tmp
+*.log
+*.bak
+
+# Windows system files
+Thumbs.db
+Desktop.ini
+
+# macOS system files
+.DS_Store
