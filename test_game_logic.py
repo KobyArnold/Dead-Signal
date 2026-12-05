@@ -1,4 +1,4 @@
-# Dead Signal - MS539 Core Developer Track
+﻿# Dead Signal - MS539 Core Developer Track
 # This file tests the main gameplay mechanics and mission outcomes.
 
 import pytest
@@ -313,3 +313,180 @@ def test_search_same_locker_twice(
 
     assert len(player.inventory) == 1
     assert player.time == 55
+
+
+# ==========================================
+# FINAL CODE REVIEW TEST CASES
+# ==========================================
+
+
+def test_travel_consumes_time(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify that entering a location consumes two minutes."""
+
+    player = Player("Tester")
+    world = create_world()
+
+    # Enter the storage room and return to the hallway.
+    choices = iter(["2", "4"])
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda prompt: next(choices)
+    )
+
+    hallway(player, world)
+
+    # Entering the room should consume two minutes.
+    # Returning to the hallway should not consume time.
+    assert player.time == 58
+    assert player.current_location == "Main Hallway"
+    assert world["Storage Room"].visited is True
+
+
+def test_travel_causes_lockdown(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify that traveling can cause permanent lockdown."""
+
+    player = Player("Tester")
+    world = create_world()
+
+    # Give the player exactly enough time for one trip.
+    player.change_resource("time", -58)
+
+    assert player.time == 2
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda prompt: "2"
+    )
+
+    hallway(player, world)
+
+    # The player should lose before entering the room.
+    assert player.time == 0
+    assert player.mission_result().startswith("LOSE")
+    assert world["Storage Room"].visited is False
+
+
+def test_natural_losing_mission(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify that repeated exploration can naturally end the mission."""
+
+    player = Player("Tester")
+    world = create_world()
+
+    # Apply the initial lockdown penalties.
+    player.change_resource("time", -5)
+    player.change_resource("security", 5)
+
+    # Repeatedly attempt to access the security terminal
+    # without collecting the required keycard.
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda prompt: "1"
+    )
+
+    # Use a limited loop to prevent the test from
+    # running forever if the travel penalty stops working.
+    for attempt in range(28):
+
+        if player.mission_result() != "ONGOING":
+
+            break
+
+        hallway(player, world)
+
+    # The player should eventually run out of time.
+    assert player.time == 0
+    assert player.escaped is False
+    assert player.mission_result().startswith("LOSE")
+
+
+def test_random_event_without_hazards(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify that locations without hazards do not damage the player."""
+
+    from events import random_event
+
+    player = Player("Tester")
+    world = create_world()
+
+    location = world["Main Hallway"]
+
+    # Random selection should not occur in a location
+    # that does not contain any hazards.
+    def unexpected_choice(options):
+
+        pytest.fail("Random selection should not occur.")
+
+    monkeypatch.setattr(
+        "events.random.choice",
+        unexpected_choice
+    )
+
+    random_event(player, location)
+
+    assert player.health == 100
+    assert player.security == 10
+
+
+def test_random_event_avoids_hazard(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify that the player can avoid a random hazard."""
+
+    from events import random_event
+
+    player = Player("Tester")
+    world = create_world()
+
+    location = world["Storage Room"]
+
+    # Force the random event to avoid the hazard.
+    monkeypatch.setattr(
+        "events.random.choice",
+        lambda options: True
+    )
+
+    random_event(player, location)
+
+    # No resources should have changed.
+    assert player.health == 100
+    assert player.security == 10
+
+
+def test_random_event_applies_hazard(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify that a selected random hazard affects the player."""
+
+    from events import random_event
+
+    player = Player("Tester")
+    world = create_world()
+
+    location = world["Storage Room"]
+
+    # Force the player to encounter the electrical hazard.
+    selected_hazard = location.hazards[0]
+
+    choices = iter([
+        False,
+        selected_hazard
+    ])
+
+    monkeypatch.setattr(
+        "events.random.choice",
+        lambda options: next(choices)
+    )
+
+    random_event(player, location)
+
+    # Electrical sparks should cause ten damage.
+    assert player.health == 90
+    assert player.security == 10

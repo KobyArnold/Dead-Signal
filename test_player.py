@@ -1,4 +1,4 @@
-
+﻿
 # Dead Signal - MS539 Core Developer Track
 # This file tests the behavior of the Player class.
 # Each test creates a new player so the tests do not
@@ -177,3 +177,64 @@ def test_invalid_resource() -> None:
     with pytest.raises(ValueError):
 
         player.change_resource("stamina", 20)
+
+
+# ==========================================
+# FINAL CODE REVIEW TEST CASES
+# ==========================================
+
+
+def test_maximum_time() -> None:
+    """Verify that time cannot increase above 60 minutes."""
+
+    player = Player("Tester")
+
+    # Attempt to increase time above its maximum.
+    player.change_resource("time", 50)
+
+    # Time should remain at its maximum of 60.
+    assert player.time == 60
+
+
+def test_restore_time_to_maximum() -> None:
+    """Verify that time can be restored without exceeding 60."""
+
+    player = Player("Tester")
+
+    # Reduce the player's remaining time.
+    player.change_resource("time", -30)
+
+    assert player.time == 30
+
+    # Attempt to restore more time than the player lost.
+    player.change_resource("time", 100)
+
+    assert player.time == 60
+
+
+def test_reject_infinite_resource_change() -> None:
+    """Verify that infinite resource changes are rejected."""
+
+    player = Player("Tester")
+
+    # Attempt to apply an infinite resource change.
+    with pytest.raises(ValueError):
+
+        player.change_resource("health", float("inf"))
+
+    # The player's health should remain unchanged.
+    assert player.health == 100
+
+
+def test_reject_nan_resource_change() -> None:
+    """Verify that invalid numerical resource changes are rejected."""
+
+    player = Player("Tester")
+
+    # NaN stands for Not a Number.
+    # It should not be accepted as a resource change.
+    with pytest.raises(ValueError):
+
+        player.change_resource("time", float("nan"))
+
+    assert player.time == 60

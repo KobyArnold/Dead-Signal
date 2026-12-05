@@ -1,4 +1,4 @@
-# Dead Signal - MS539 Core Developer Track
+﻿# Dead Signal - MS539 Core Developer Track
 # This file tests saving and loading game progress.
 
 import json
@@ -243,4 +243,209 @@ def test_load_invalid_json(tmp_path: Path) -> None:
     )
 
     with pytest.raises(json.JSONDecodeError):
+        load_game(save_file)
+
+
+# ==========================================
+# FINAL CODE REVIEW TEST CASES
+# ==========================================
+
+
+def create_test_save(tmp_path: Path) -> Path:
+    """Create a valid save file for validation testing."""
+
+    player = Player("Tester")
+    world = create_world()
+
+    save_file = tmp_path / "validation_save.json"
+
+    save_game(player, world, save_file)
+
+    return save_file
+
+
+def test_load_missing_player_data(tmp_path: Path) -> None:
+    """Verify that a save without player information is rejected."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    # Remove the required player section.
+    del data["player"]
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="missing player"):
+
+        load_game(save_file)
+
+
+def test_load_invalid_health(tmp_path: Path) -> None:
+    """Verify that negative saved health is rejected."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    # Give the saved player an invalid health value.
+    data["player"]["health"] = -25
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="invalid health"):
+
+        load_game(save_file)
+
+
+def test_load_invalid_time(tmp_path: Path) -> None:
+    """Verify that saved time cannot exceed 60 minutes."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    # Attempt to load more time than the game allows.
+    data["player"]["time"] = 100
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="invalid time"):
+
+        load_game(save_file)
+
+
+def test_load_invalid_resource_type(tmp_path: Path) -> None:
+    """Verify that resources containing text are rejected."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    # Resources should contain numbers instead of strings.
+    data["player"]["security"] = "high"
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="invalid security"):
+
+        load_game(save_file)
+
+
+def test_load_unknown_location(tmp_path: Path) -> None:
+    """Verify that an unknown player location is rejected."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    # This location does not exist in the game world.
+    data["player"]["current_location"] = "Unknown Room"
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="unknown player location"):
+
+        load_game(save_file)
+
+
+def test_load_invalid_mission_order(tmp_path: Path) -> None:
+    """Verify that impossible mission progress is rejected."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    # The network cannot be restored before the terminal.
+    data["player"]["terminal_restored"] = False
+    data["player"]["network_restored"] = True
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="network restored before terminal"):
+
+        load_game(save_file)
+
+
+def test_load_duplicate_inventory(tmp_path: Path) -> None:
+    """Verify that duplicate saved inventory items are rejected."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    item = {
+        "name": "Medical Kit",
+        "description": "Restores up to 25 health.",
+        "category": "medical",
+        "value": 25
+    }
+
+    # Add the same item to the inventory twice.
+    data["player"]["inventory"] = [
+        item,
+        item.copy()
+    ]
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="duplicate inventory item"):
+
+        load_game(save_file)
+
+
+def test_load_invalid_locker(tmp_path: Path) -> None:
+    """Verify that unknown locker identifiers are rejected."""
+
+    save_file = create_test_save(tmp_path)
+
+    data = json.loads(
+        save_file.read_text(encoding="utf-8")
+    )
+
+    # Locker 99 does not exist in the storage room.
+    data["world"]["Storage Room"]["remaining_lockers"].append("99")
+
+    save_file.write_text(
+        json.dumps(data),
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="unknown or duplicate lockers"):
+
         load_game(save_file)
